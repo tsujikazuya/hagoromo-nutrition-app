@@ -1,0 +1,1284 @@
+:root {
+  --bg: #f5f7f4;
+  --surface: #ffffff;
+  --surface-soft: #f0f4f1;
+  --text: #1c2724;
+  --text-sub: #53645f;
+  --border: #dce4df;
+  --primary: #1e6b63;
+  --primary-dark: #15524b;
+  --primary-soft: #e6f2f0;
+  --accent: #d96b4f;
+  --accent-dark: #a6432a;
+  --accent-soft: #fdf0ec;
+  --iron-bg: #fff4ef;
+  --iron-border: #d96b4f;
+  --iron-text: #7e2b16;
+  --warn-bg: #fff6e5;
+  --warn-border: #e7b55c;
+  --warn-text: #7c4a08;
+  --ok-bg: #e6f4ea;
+  --ok-border: #9bd1aa;
+  --ok-text: #1b6535;
+
+  /* マクロ＆タイミングカラー */
+  --kcal-bg: #e8f4f2;
+  --kcal-text: #15524b;
+  --carbs-bg: #fdf5e7;
+  --carbs-text: #94520c;
+  --protein-bg: #edf3fa;
+  --protein-text: #274f7a;
+
+  --timing-pre: #c97222;
+  --timing-pre-bg: #fdf3e7;
+  --timing-post: #1e6b63;
+  --timing-post-bg: #e6f3f1;
+  --timing-dinner: #395c8c;
+  --timing-dinner-bg: #edf2f9;
+
+  --radius-lg: 18px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --shadow-sm: 0 2px 8px rgba(24, 42, 37, 0.06);
+  --shadow-md: 0 6px 20px rgba(24, 42, 37, 0.09);
+  --nav-height: 74px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: #e9eee9;
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+  line-height: 1.55;
+  font-size: 16px;
+}
+
+button,
+input,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+.app-shell {
+  max-width: 500px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: var(--bg);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 0 40px rgba(20, 35, 30, 0.08);
+}
+
+/* ==================== ヘッダー ==================== */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 35;
+  background: linear-gradient(135deg, #1e6b63 0%, #267d73 100%);
+  color: #ffffff;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 14px;
+  box-shadow: 0 2px 10px rgba(21, 82, 75, 0.18);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.header-date {
+  margin: 0;
+  font-size: 12px;
+  opacity: 0.92;
+  letter-spacing: 0.02em;
+}
+
+.header-title {
+  margin: 2px 0 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.athlete-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.42);
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+
+.athlete-switch-btn:active {
+  transform: scale(0.97);
+}
+
+.athlete-switch-btn.is-unset {
+  background: rgba(217, 107, 79, 0.92);
+  border-color: rgba(255, 255, 255, 0.65);
+}
+
+.switch-caret {
+  font-size: 11px;
+  opacity: 0.9;
+}
+
+/* ==================== 選手選択パネル ==================== */
+.athlete-picker-panel {
+  background: #edf5f3;
+  border-bottom: 1.5px solid #c5ddd8;
+  padding: 14px 14px 16px;
+  animation: fadeIn 0.18s ease;
+}
+
+.athlete-picker-inner {
+  background: var(--surface);
+  border: 1px solid #cde0dc;
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.athlete-btn-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 7px;
+}
+
+.athlete-select-btn {
+  min-height: 62px;
+  padding: 8px 4px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.athlete-select-btn:active {
+  transform: scale(0.96);
+}
+
+.athlete-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.athlete-code {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.athlete-select-btn.is-selected {
+  background: var(--primary);
+  border-color: var(--primary);
+  box-shadow: 0 3px 10px rgba(30, 107, 99, 0.26);
+}
+
+.athlete-select-btn.is-selected .athlete-name,
+.athlete-select-btn.is-selected .athlete-code {
+  color: #ffffff;
+}
+
+.athlete-select-btn.is-selected .athlete-code {
+  opacity: 0.9;
+}
+
+/* ==================== メイン領域 ==================== */
+.app-main {
+  flex: 1;
+  padding: 16px 14px calc(var(--nav-height) + 28px + env(safe-area-inset-bottom, 0px));
+}
+
+.view-section {
+  display: none;
+}
+
+.view-section.is-active {
+  display: block;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.lead-copy {
+  margin: 0 0 14px;
+  font-size: 14px;
+  color: var(--text-sub);
+  padding: 0 2px;
+}
+
+/* ==================== カード・共通フォーム ==================== */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.card-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.card-header-row--tight {
+  margin-bottom: 10px;
+}
+
+.field-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.sub-field-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.field-sub {
+  font-size: 12px;
+  color: var(--text-sub);
+  font-weight: 700;
+}
+
+.field-caption {
+  display: block;
+  margin: -4px 0 10px;
+  font-size: 13px;
+  color: var(--text-sub);
+}
+
+.field-hint {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--text-sub);
+  background: var(--surface-soft);
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+}
+
+.field-hint--iron {
+  background: var(--iron-bg);
+  color: var(--iron-text);
+  border: 1px solid #f0c2b2;
+  font-weight: 700;
+}
+
+.sub-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 16px 0 14px;
+}
+
+.mt-10 {
+  margin-top: 10px;
+}
+
+.required-pill {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+}
+
+.value-pill-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.value-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  font-weight: 800;
+  font-size: 15px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+.level-tag {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-sub);
+}
+
+/* ステッパー＆スライダー */
+.stepper-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.large-step-btn {
+  min-width: 72px;
+  height: 52px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--primary-dark);
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+
+.large-step-btn:active {
+  transform: scale(0.96);
+  background: var(--primary-soft);
+}
+
+.stepper-display {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 52px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  background: #fbfcfb;
+  padding: 0 10px;
+}
+
+.stepper-display input {
+  width: 82px;
+  border: none;
+  background: transparent;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+.unit-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-sub);
+}
+
+.slider-control-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.step-btn {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-soft);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--primary-dark);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.step-btn:active {
+  transform: scale(0.95);
+  background: var(--primary-soft);
+}
+
+.big-slider {
+  flex: 1;
+  width: 100%;
+  height: 40px;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.scale-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text-sub);
+  margin-top: 4px;
+  padding: 0 2px;
+}
+
+/* 練習負荷カード (2x2) */
+.load-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.load-card {
+  min-height: 76px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.load-card:active {
+  transform: scale(0.98);
+}
+
+.load-name {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.load-desc {
+  font-size: 12px;
+  color: var(--text-sub);
+}
+
+.load-card.is-selected {
+  background: var(--primary);
+  border-color: var(--primary);
+  box-shadow: 0 4px 12px rgba(30, 107, 99, 0.24);
+}
+
+.load-card.is-selected .load-name {
+  color: #ffffff;
+}
+
+.load-card.is-selected .load-desc {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* 鉄チェック クイックトグル */
+.quick-status-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.status-toggle-pill {
+  min-height: 48px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #c7d4cf;
+  flex-shrink: 0;
+}
+
+.status-toggle-pill[aria-pressed="true"] {
+  background: var(--iron-bg);
+  border-color: var(--iron-border);
+  color: var(--iron-text);
+  box-shadow: 0 2px 8px rgba(217, 107, 79, 0.18);
+}
+
+.status-toggle-pill[aria-pressed="true"] .status-dot {
+  background: var(--accent);
+}
+
+/* 選択チップ＆セグメント */
+.chip-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.chip-grid--2col {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.chip-grid--4col {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.choice-chip {
+  min-height: 48px;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.choice-chip--wide {
+  grid-column: 1 / -1;
+}
+
+.choice-chip.is-selected {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 3px 8px rgba(30, 107, 99, 0.22);
+}
+
+.segmented-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.seg-btn {
+  min-height: 52px;
+  padding: 0 6px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.seg-btn.is-selected {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 3px 8px rgba(30, 107, 99, 0.22);
+}
+
+.quick-pills {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.reason-quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.quick-pill {
+  min-height: 40px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-sub);
+  cursor: pointer;
+}
+
+.quick-pill:active {
+  transform: scale(0.97);
+}
+
+.quick-pill.is-selected {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary-dark);
+}
+
+/* ==================== 鉄＋ビタミンC 最優先カード ==================== */
+.iron-priority-card {
+  background: var(--iron-bg);
+  border: 2px solid var(--iron-border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 4px 16px rgba(217, 107, 79, 0.14);
+}
+
+.iron-priority-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.priority-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+.iron-trigger-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.iron-trigger-tag {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(217, 107, 79, 0.14);
+  color: var(--iron-text);
+}
+
+.iron-priority-title {
+  margin: 0 0 6px;
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--iron-text);
+  line-height: 1.35;
+}
+
+.iron-priority-sub {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  color: #5e2414;
+}
+
+.iron-pairings {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.iron-pairing-item {
+  background: #ffffff;
+  border: 1px solid #f0c9bc;
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+}
+
+.iron-pairing-scene {
+  display: block;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--accent-dark);
+  margin-bottom: 3px;
+}
+
+.iron-pairing-foods {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.iron-tips-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  color: #5e2414;
+}
+
+.iron-tips-list li + li {
+  margin-top: 4px;
+}
+
+.iron-staff-note {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  color: var(--warn-text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* ==================== 栄養目安カード ==================== */
+.section-heading {
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--primary-dark);
+}
+
+.section-heading--inline {
+  margin-bottom: 0;
+}
+
+.summary-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.macro-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+}
+
+.macro-tile {
+  border-radius: var(--radius-md);
+  padding: 12px 8px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.macro-tile--kcal {
+  background: var(--kcal-bg);
+  color: var(--kcal-text);
+}
+
+.macro-tile--carbs {
+  background: var(--carbs-bg);
+  color: var(--carbs-text);
+}
+
+.macro-tile--protein {
+  background: var(--protein-bg);
+  color: var(--protein-text);
+}
+
+.macro-label {
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.macro-value {
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.macro-unit {
+  font-size: 12px;
+  font-weight: 800;
+  opacity: 0.88;
+}
+
+.macro-sub {
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.8;
+  font-variant-numeric: tabular-nums;
+}
+
+.targets-encouragement {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--text-sub);
+  background: var(--surface-soft);
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+}
+
+/* サポートメモ */
+.support-notes-card {
+  background: #f8fbfa;
+  border-color: #c8deda;
+}
+
+.support-notes-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13.5px;
+  color: var(--text);
+}
+
+.support-notes-list li + li {
+  margin-top: 6px;
+}
+
+/* ==================== タイミング別提案カード ==================== */
+.timing-section-heading {
+  margin: 16px 2px 10px;
+}
+
+.timing-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 15px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow-sm);
+}
+
+.timing-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.timing-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.timing-badge--pre {
+  background: var(--timing-pre);
+}
+
+.timing-badge--post30 {
+  background: var(--timing-post);
+}
+
+.timing-badge--dinner {
+  background: var(--timing-dinner);
+}
+
+.timing-window {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-sub);
+}
+
+.timing-headline {
+  margin: 0 0 6px;
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.38;
+}
+
+.timing-detail {
+  margin: 0 0 11px;
+  font-size: 13.5px;
+  color: var(--text-sub);
+}
+
+.food-examples-box {
+  background: #f7faf8;
+  border: 1px solid #e1eae5;
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+}
+
+.food-examples-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--primary-dark);
+  margin-bottom: 6px;
+}
+
+.food-examples-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13.5px;
+  color: var(--text);
+}
+
+.food-examples-list li + li {
+  margin-top: 4px;
+}
+
+.food-examples-list li.is-iron-highlight {
+  color: var(--iron-text);
+  font-weight: 800;
+}
+
+/* ==================== 食事記録トグル ==================== */
+.nutrient-toggle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.nutrient-toggle-list.is-dimmed {
+  opacity: 0.48;
+}
+
+.nutrient-toggle {
+  width: 100%;
+  min-height: 62px;
+  padding: 11px 13px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.nutrient-toggle:active {
+  transform: scale(0.99);
+}
+
+.nutrient-check {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 2px solid #b5c7c1;
+  background: #ffffff;
+  color: transparent;
+  font-size: 20px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+
+.nutrient-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nutrient-name {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.nutrient-examples {
+  font-size: 12px;
+  color: var(--text-sub);
+  line-height: 1.35;
+}
+
+.nutrient-toggle[aria-pressed="true"] {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+.nutrient-toggle[aria-pressed="true"] .nutrient-check {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.nutrient-toggle[aria-pressed="true"] .nutrient-name {
+  color: var(--primary-dark);
+}
+
+.skipped-toggle {
+  width: 100%;
+  min-height: 60px;
+  padding: 12px 13px;
+  border-radius: var(--radius-md);
+  border: 1.5px dashed #c8b7b1;
+  background: #fbf9f8;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.skipped-check {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 2px solid #c7a99f;
+  background: #ffffff;
+  color: transparent;
+  font-size: 18px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.skipped-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.skipped-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.skipped-sub {
+  font-size: 12px;
+  color: var(--text-sub);
+}
+
+.skipped-toggle[aria-pressed="true"] {
+  background: var(--warn-bg);
+  border: 1.5px solid var(--warn-border);
+}
+
+.skipped-toggle[aria-pressed="true"] .skipped-check {
+  background: #d98218;
+  border-color: #d98218;
+  color: #ffffff;
+}
+
+.skipped-toggle[aria-pressed="true"] .skipped-title {
+  color: var(--warn-text);
+}
+
+/* ==================== テキスト入力・CTA・送信結果 ==================== */
+.text-input,
+.text-area-input {
+  width: 100%;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  background: #fbfcfb;
+  padding: 12px 13px;
+  font-size: 16px;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.text-input {
+  min-height: 52px;
+}
+
+.text-area-input {
+  resize: vertical;
+  min-height: 76px;
+}
+
+.text-input:focus,
+.text-area-input:focus {
+  border-color: var(--primary);
+  background: #ffffff;
+}
+
+.sync-preview-card {
+  background: #f8fbfa;
+  border-color: #cde0dc;
+}
+
+.cta-wrap {
+  margin-top: 8px;
+}
+
+.primary-cta-btn {
+  width: 100%;
+  min-height: 58px;
+  border: none;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #1e6b63 0%, #248076 100%);
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(30, 107, 99, 0.28);
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+
+.primary-cta-btn:active {
+  transform: scale(0.98);
+}
+
+.primary-cta-btn:disabled {
+  background: #9cb3ad;
+  box-shadow: none;
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+
+.submit-result-box {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--ok-bg);
+  border: 1.5px solid var(--ok-border);
+  color: var(--ok-text);
+  font-size: 15px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.submit-result-box.is-error {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+  color: var(--warn-text);
+}
+
+.safety-footnote {
+  font-size: 12px;
+  color: var(--text-sub);
+  margin: 6px 4px 12px;
+  line-height: 1.55;
+}
+
+/* ==================== ボトムナビゲーション (4タブ) ==================== */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 500px;
+  height: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  z-index: 40;
+}
+
+.nav-btn {
+  position: relative;
+  border: none;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 4px 2px;
+  color: var(--text-sub);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nav-icon {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.nav-btn.is-active {
+  color: var(--primary);
+}
+
+.nav-btn.is-active::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 40px;
+  height: 3px;
+  border-radius: 0 0 4px 4px;
+  background: var(--primary);
+}
+
+.nav-dot {
+  position: absolute;
+  top: 10px;
+  right: calc(50% - 20px);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* ==================== トースト ==================== */
+.toast {
+  position: fixed;
+  bottom: calc(var(--nav-height) + 16px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 32px);
+  max-width: 460px;
+  background: #1c2724;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  padding: 12px 16px;
+  border-radius: 14px;
+  box-shadow: var(--shadow-md);
+  z-index: 50;
+}
+
+[hidden] {
+  display: none !important;
+}

@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1E6B63">
+  <meta name="description" content="女子長距離選手向けのスポーツ栄養サポートアプリ。体重と練習負荷に応じた栄養目安、タイミング別の食事提案、コンディション・食事記録・食べたいものリクエストをスマホから手軽に記録できます。">
+  <title>今日のスポーツ栄養｜女子長距離選手向け</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="app-header">
+      <div class="header-inner">
+        <div>
+          <p class="header-date" id="todayDateLabel"></p>
+          <h1 class="header-title">今日のスポーツ栄養</h1>
+        </div>
+        <button
+          type="button"
+          class="athlete-switch-btn is-unset"
+          id="athleteSwitchBtn"
+          aria-expanded="false"
+          aria-controls="athletePickerPanel"
+        >
+          <span id="headerAthleteText">選手を選択</span>
+          <span class="switch-caret" aria-hidden="true">▾</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 選手選択パネル（未選択時は自動で展開、選択後は端末に保存） -->
+    <section id="athletePickerPanel" class="athlete-picker-panel" aria-label="選手選択" hidden>
+      <div class="athlete-picker-inner">
+        <div class="card-header-row card-header-row--tight">
+          <span class="field-title">自分の名前を選んでください</span>
+          <span class="field-sub">この端末に保存</span>
+        </div>
+        <div class="athlete-btn-grid" id="athleteSelectGrid" role="radiogroup" aria-label="選手選択">
+          <button type="button" class="athlete-select-btn" data-athlete-code="H001" role="radio" aria-checked="false">
+            <span class="athlete-name">ももこ</span>
+            <span class="athlete-code">H001</span>
+          </button>
+          <button type="button" class="athlete-select-btn" data-athlete-code="H002" role="radio" aria-checked="false">
+            <span class="athlete-name">えみ</span>
+            <span class="athlete-code">H002</span>
+          </button>
+          <button type="button" class="athlete-select-btn" data-athlete-code="H003" role="radio" aria-checked="false">
+            <span class="athlete-name">ひとみ</span>
+            <span class="athlete-code">H003</span>
+          </button>
+          <button type="button" class="athlete-select-btn" data-athlete-code="H004" role="radio" aria-checked="false">
+            <span class="athlete-name">ここみ</span>
+            <span class="athlete-code">H004</span>
+          </button>
+          <button type="button" class="athlete-select-btn" data-athlete-code="H005" role="radio" aria-checked="false">
+            <span class="athlete-name">まお</span>
+            <span class="athlete-code">H005</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- メインコンテンツ -->
+    <main class="app-main">
+      <!-- ==================== 1. 今日の提案 ==================== -->
+      <section id="view-proposal" class="view-section is-active" aria-label="今日の栄養提案">
+        <p class="lead-copy">
+          体重と今日の練習負荷を入れると、走り切るための栄養目安と、練習前・練習後30分・夕食のポイントを表示します。
+        </p>
+
+        <!-- 体重・練習負荷・鉄チェック入力カード -->
+        <div class="card">
+          <div class="card-header-row">
+            <label for="proposalWeightInput" class="field-title">今日の体重</label>
+            <span class="value-badge" id="proposalWeightBadge">46.0 kg</span>
+          </div>
+          <div class="stepper-row">
+            <button type="button" class="large-step-btn" data-weight-delta="-0.5" aria-label="体重を0.5kg減らす">−0.5</button>
+            <div class="stepper-display">
+              <input
+                type="number"
+                id="proposalWeightInput"
+                min="25"
+                max="120"
+                step="0.1"
+                value="46.0"
+                inputmode="decimal"
+                aria-label="体重（kg）"
+              >
+              <span class="unit-label">kg</span>
+            </div>
+            <button type="button" class="large-step-btn" data-weight-delta="0.5" aria-label="体重を0.5kg増やす">＋0.5</button>
+          </div>
+
+          <div class="sub-divider"></div>
+
+          <div class="card-header-row">
+            <span class="field-title">今日の練習負荷</span>
+          </div>
+          <div class="load-grid" id="proposalLoadGroup" role="radiogroup" aria-label="今日の練習負荷">
+            <button type="button" class="load-card" data-load="軽い" role="radio" aria-checked="false">
+              <span class="load-name">軽い</span>
+              <span class="load-desc">リカバリー・休養・軽ジョグ</span>
+            </button>
+            <button type="button" class="load-card is-selected" data-load="普通" role="radio" aria-checked="true">
+              <span class="load-name">普通</span>
+              <span class="load-desc">通常ジョグ・基礎練習</span>
+            </button>
+            <button type="button" class="load-card" data-load="高い" role="radio" aria-checked="false">
+              <span class="load-name">高い</span>
+              <span class="load-desc">ポイント練習・距離走</span>
+            </button>
+            <button type="button" class="load-card" data-load="試合" role="radio" aria-checked="false">
+              <span class="load-name">試合</span>
+              <span class="load-desc">レース・記録会</span>
+            </button>
+          </div>
+
+          <div class="sub-divider"></div>
+
+          <div class="card-header-row card-header-row--tight">
+            <span class="sub-field-title">鉄サポート連動チェック</span>
+            <span class="field-sub">コンディションと連動</span>
+          </div>
+          <div class="quick-status-row">
+            <button type="button" class="status-toggle-pill" id="quickMenstruationToggle" aria-pressed="false">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span>今日は月経中</span>
+            </button>
+            <button type="button" class="status-toggle-pill" id="quickAnemiaToggle" aria-pressed="false">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span>貧血サインあり</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 鉄＋ビタミンC 最優先カード（月経中・貧血サインありの日に最優先表示） -->
+        <article id="ironPriorityCard" class="iron-priority-card" role="region" aria-label="鉄とビタミンCの最優先提案" hidden>
+          <div class="iron-priority-top">
+            <span class="priority-badge">最優先</span>
+            <div class="iron-trigger-tags" id="ironTriggerTags"></div>
+          </div>
+          <h2 class="iron-priority-title" id="ironPriorityTitle"></h2>
+          <p class="iron-priority-sub" id="ironPrioritySub"></p>
+          <div class="iron-pairings" id="ironPairingsList"></div>
+          <ul class="iron-tips-list" id="ironTipsList"></ul>
+          <p class="iron-staff-note" id="ironStaffNote" hidden></p>
+        </article>
+
+        <!-- 目標エネルギー・炭水化物・たんぱく質目安カード -->
+        <article class="card targets-card" id="targetsCard" aria-label="1日の栄養目安">
+          <div class="card-header-row">
+            <h2 class="section-heading section-heading--inline">1日の確保したい栄養目安</h2>
+            <span class="summary-pill" id="targetsSummaryPill">46.0kg・普通</span>
+          </div>
+          <div class="macro-grid" id="macroGrid">
+            <div class="macro-tile macro-tile--kcal">
+              <span class="macro-label">エネルギー</span>
+              <strong class="macro-value" id="targetKcalValue">2,210</strong>
+              <span class="macro-unit">kcal</span>
+              <span class="macro-sub" id="targetKcalPerKg">48 kcal/kg</span>
+            </div>
+            <div class="macro-tile macro-tile--carbs">
+              <span class="macro-label">炭水化物</span>
+              <strong class="macro-value" id="targetCarbsValue">299</strong>
+              <span class="macro-unit">g</span>
+              <span class="macro-sub" id="targetCarbsPerKg">6.5 g/kg</span>
+            </div>
+            <div class="macro-tile macro-tile--protein">
+              <span class="macro-label">たんぱく質</span>
+              <strong class="macro-value" id="targetProteinValue">69</strong>
+              <span class="macro-unit">g</span>
+              <span class="macro-sub" id="targetProteinPerKg">1.5 g/kg</span>
+            </div>
+          </div>
+          <p class="targets-encouragement">
+            走る力と回復を守るための「最低限しっかり確保したい目安」です。3食と補食で不足させないことを大切にしましょう。
+          </p>
+        </article>
+
+        <!-- 食欲低下・高疲労時などのサポートメモ -->
+        <article id="supportNotesCard" class="card support-notes-card" hidden>
+          <h2 class="section-heading">今日の体調に合わせた食べ方のコツ</h2>
+          <ul class="support-notes-list" id="supportNotesList"></ul>
+        </article>
+
+        <!-- タイミング別提案（練習前 / 練習後30分以内 / 夕食） -->
+        <div class="timing-section-heading">
+          <h2 class="section-heading section-heading--inline">タイミング別の補給ポイントと食品例</h2>
+        </div>
+        <div id="timingListContainer" class="timing-list"></div>
+
+        <p class="safety-footnote">
+          ※ 本アプリはスポーツ栄養管理のサポートツールであり、医療診断を行うものではありません。立ちくらみや月経のつらさなど気になる症状がある場合は、スタッフに相談してください。
+        </p>
+      </section>
+
+      <!-- ==================== 2. コンディション入力 (type: "daily") ==================== -->
+      <section id="view-daily" class="view-section" aria-label="コンディション入力">
+        <p class="lead-copy">
+          今日の体調・睡眠・月経などを入力して送信します。スタッフの確認用データとして記録されます。
+        </p>
+
+        <form id="dailyForm" novalidate>
+          <!-- 体重・負荷・目安の連動カード -->
+          <div class="card sync-preview-card">
+            <div class="card-header-row card-header-row--tight">
+              <span class="field-title">体重・練習負荷</span>
+              <span class="field-sub" id="dailyTargetInline">2,210kcal・炭299g・た69g</span>
+            </div>
+            <div class="stepper-row">
+              <button type="button" class="large-step-btn" data-weight-delta="-0.5" aria-label="体重を0.5kg減らす">−0.5</button>
+              <div class="stepper-display">
+                <input
+                  type="number"
+                  id="dailyWeightInput"
+                  min="25"
+                  max="120"
+                  step="0.1"
+                  value="46.0"
+                  inputmode="decimal"
+                  aria-label="体重（kg）"
+                >
+                <span class="unit-label">kg</span>
+              </div>
+              <button type="button" class="large-step-btn" data-weight-delta="0.5" aria-label="体重を0.5kg増やす">＋0.5</button>
+            </div>
+            <div class="chip-grid chip-grid--4col mt-10" id="dailyLoadGroup" role="radiogroup" aria-label="練習負荷">
+              <button type="button" class="choice-chip" data-load="軽い" role="radio" aria-checked="false">軽い</button>
+              <button type="button" class="choice-chip is-selected" data-load="普通" role="radio" aria-checked="true">普通</button>
+              <button type="button" class="choice-chip" data-load="高い" role="radio" aria-checked="false">高い</button>
+              <button type="button" class="choice-chip" data-load="試合" role="radio" aria-checked="false">試合</button>
+            </div>
+          </div>
+
+          <!-- 疲労感 0-10 -->
+          <div class="card">
+            <div class="card-header-row">
+              <label for="fatigueRange" class="field-title">疲労感</label>
+              <div class="value-pill-group">
+                <span class="value-badge" id="fatigueValueBadge">3 / 10</span>
+                <span class="level-tag" id="fatigueLevelTag">ほどよい</span>
+              </div>
+            </div>
+            <div class="slider-control-row">
+              <button type="button" class="step-btn" id="fatigueMinusBtn" aria-label="疲労感を1下げる">−</button>
+              <input type="range" id="fatigueRange" name="fatigue" min="0" max="10" step="1" value="3" class="big-slider">
+              <button type="button" class="step-btn" id="fatiguePlusBtn" aria-label="疲労感を1上げる">＋</button>
+            </div>
+            <div class="scale-labels">
+              <span>0 とても軽い</span>
+              <span>5 普通</span>
+              <span>10 限界に近い</span>
+            </div>
+          </div>
+
+          <!-- 月経・貧血サイン -->
+          <div class="card">
+            <div class="card-header-row">
+              <span class="field-title">月経の状態</span>
+            </div>
+            <div class="chip-grid chip-grid--2col" id="menstruationGroup" role="radiogroup" aria-label="月経の状態">
+              <button type="button" class="choice-chip is-selected" data-value="通常期" role="radio" aria-checked="true">通常期</button>
+              <button type="button" class="choice-chip" data-value="生理前" role="radio" aria-checked="false">生理前</button>
+              <button type="button" class="choice-chip" data-value="生理中（軽め）" role="radio" aria-checked="false">生理中（軽め）</button>
+              <button type="button" class="choice-chip" data-value="生理中（つらい）" role="radio" aria-checked="false">生理中（つらい）</button>
+              <button type="button" class="choice-chip choice-chip--wide" data-value="不順・気になる" role="radio" aria-checked="false">不順・気になる</button>
+            </div>
+
+            <div class="sub-divider"></div>
+
+            <div class="card-header-row">
+              <span class="field-title">貧血の自覚サイン</span>
+            </div>
+            <p class="field-caption">立ちくらみ・めまい・動悸・いつもより息切れしやすい等</p>
+            <div class="segmented-3" id="anemiaGroup" role="radiogroup" aria-label="貧血の自覚サイン">
+              <button type="button" class="seg-btn is-selected" data-value="なし" role="radio" aria-checked="true">なし</button>
+              <button type="button" class="seg-btn" data-value="少しある" role="radio" aria-checked="false">少しある</button>
+              <button type="button" class="seg-btn" data-value="はっきりある" role="radio" aria-checked="false">はっきりある</button>
+            </div>
+
+            <p class="field-hint field-hint--iron" id="dailyIronHint" hidden>
+              ★ 「今日の提案」に鉄＋ビタミンCの組み合わせを最優先で表示しています。
+            </p>
+          </div>
+
+          <!-- 食欲 -->
+          <div class="card">
+            <div class="card-header-row">
+              <span class="field-title">今日の食欲</span>
+            </div>
+            <div class="chip-grid chip-grid--2col" id="appetiteGroup" role="radiogroup" aria-label="今日の食欲">
+              <button type="button" class="choice-chip" data-value="しっかりある" role="radio" aria-checked="false">しっかりある</button>
+              <button type="button" class="choice-chip is-selected" data-value="普通" role="radio" aria-checked="true">普通</button>
+              <button type="button" class="choice-chip" data-value="少し落ちている" role="radio" aria-checked="false">少し落ちている</button>
+              <button type="button" class="choice-chip" data-value="あまりない" role="radio" aria-checked="false">あまりない</button>
+            </div>
+          </div>
+
+          <!-- 睡眠時間 -->
+          <div class="card">
+            <div class="card-header-row">
+              <label for="sleepHoursInput" class="field-title">睡眠時間</label>
+              <span class="value-badge" id="sleepHoursBadge">7.5 時間</span>
+            </div>
+            <div class="stepper-row">
+              <button type="button" class="large-step-btn" id="sleepMinusBtn" aria-label="睡眠時間を30分減らす">−30分</button>
+              <div class="stepper-display">
+                <input
+                  type="number"
+                  id="sleepHoursInput"
+                  name="sleepHours"
+                  min="2"
+                  max="14"
+                  step="0.5"
+                  value="7.5"
+                  inputmode="decimal"
+                  aria-label="睡眠時間（時間）"
+                >
+                <span class="unit-label">時間</span>
+              </div>
+              <button type="button" class="large-step-btn" id="sleepPlusBtn" aria-label="睡眠時間を30分増やす">＋30分</button>
+            </div>
+            <div class="quick-pills" aria-label="睡眠時間のクイック選択">
+              <button type="button" class="quick-pill" data-sleep-preset="5.5">5.5時間</button>
+              <button type="button" class="quick-pill" data-sleep-preset="6.5">6.5時間</button>
+              <button type="button" class="quick-pill is-selected" data-sleep-preset="7.5">7.5時間</button>
+              <button type="button" class="quick-pill" data-sleep-preset="8.5">8.5時間</button>
+            </div>
+          </div>
+
+          <div class="cta-wrap">
+            <button type="submit" class="primary-cta-btn" id="dailySubmitBtn">
+              コンディションを送信する
+            </button>
+            <p class="submit-result-box" id="dailySubmitResult" role="status" aria-live="polite" hidden></p>
+          </div>
+        </form>
+      </section>
+
+      <!-- ==================== 3. 食事記録 (type: "meal") ==================== -->
+      <section id="view-meal" class="view-section" aria-label="食事記録">
+        <p class="lead-copy">
+          区分を選んで、食べられたものをタップしてください。そろわなかった日や食べられなかった日もそのまま送って大丈夫です。
+        </p>
+
+        <form id="mealForm" novalidate>
+          <!-- 区分 -->
+          <div class="card">
+            <div class="card-header-row">
+              <span class="field-title">食事・補食の区分</span>
+            </div>
+            <div class="chip-grid" id="mealTypeGroup" role="radiogroup" aria-label="食事区分">
+              <button type="button" class="choice-chip is-selected" data-value="朝" role="radio" aria-checked="true">朝</button>
+              <button type="button" class="choice-chip" data-value="昼" role="radio" aria-checked="false">昼</button>
+              <button type="button" class="choice-chip" data-value="夕" role="radio" aria-checked="false">夕</button>
+              <button type="button" class="choice-chip" data-value="補食" role="radio" aria-checked="false">補食</button>
+              <button type="button" class="choice-chip" data-value="練習前" role="radio" aria-checked="false">練習前</button>
+              <button type="button" class="choice-chip" data-value="練習後" role="radio" aria-checked="false">練習後</button>
+            </div>
+          </div>
+
+          <!-- 栄養チェック（タップ式） -->
+          <div class="card">
+            <div class="card-header-row">
+              <span class="field-title">食べた内容チェック</span>
+              <span class="field-sub">あてはまるものをタップ</span>
+            </div>
+
+            <div class="nutrient-toggle-list" id="nutrientToggleList">
+              <button type="button" class="nutrient-toggle" data-field="staple" aria-pressed="false">
+                <span class="nutrient-check" aria-hidden="true">✓</span>
+                <span class="nutrient-body">
+                  <span class="nutrient-name">主食</span>
+                  <span class="nutrient-examples">ごはん・パン・麺・おにぎり・餅・ゼリーなど</span>
+                </span>
+              </button>
+
+              <button type="button" class="nutrient-toggle" data-field="mainDish" aria-pressed="false">
+                <span class="nutrient-check" aria-hidden="true">✓</span>
+                <span class="nutrient-body">
+                  <span class="nutrient-name">主菜</span>
+                  <span class="nutrient-examples">肉・魚・卵・納豆・豆腐・プロテインなど</span>
+                </span>
+              </button>
+
+              <button type="button" class="nutrient-toggle" data-field="ironFood" aria-pressed="false">
+                <span class="nutrient-check" aria-hidden="true">✓</span>
+                <span class="nutrient-body">
+                  <span class="nutrient-name">鉄食品</span>
+                  <span class="nutrient-examples">赤身肉・レバー・カツオ・あさり・小松菜・納豆・鉄入り飲料</span>
+                </span>
+              </button>
+
+              <button type="button" class="nutrient-toggle" data-field="vitaminC" aria-pressed="false">
+                <span class="nutrient-check" aria-hidden="true">✓</span>
+                <span class="nutrient-body">
+                  <span class="nutrient-name">ビタミンC</span>
+                  <span class="nutrient-examples">キウイ・みかん・いちご・ブロッコリー・パプリカ・100%果汁</span>
+                </span>
+              </button>
+
+              <button type="button" class="nutrient-toggle" data-field="calcium" aria-pressed="false">
+                <span class="nutrient-check" aria-hidden="true">✓</span>
+                <span class="nutrient-body">
+                  <span class="nutrient-name">カルシウム</span>
+                  <span class="nutrient-examples">牛乳・ヨーグルト・チーズ・小魚・豆腐・小松菜など</span>
+                </span>
+              </button>
+            </div>
+
+            <div class="sub-divider"></div>
+
+            <button type="button" class="skipped-toggle" id="mealSkippedBtn" aria-pressed="false">
+              <span class="skipped-check" aria-hidden="true">✓</span>
+              <span class="skipped-body">
+                <span class="skipped-title">欠食（食べられなかった）</span>
+                <span class="skipped-sub">オンにすると上のチェックは自動でオフになります</span>
+              </span>
+            </button>
+          </div>
+
+          <!-- メモ -->
+          <div class="card">
+            <div class="card-header-row card-header-row--tight">
+              <label for="mealMemoInput" class="field-title">メモ</label>
+              <span class="field-sub">任意</span>
+            </div>
+            <textarea
+              id="mealMemoInput"
+              class="text-area-input"
+              rows="2"
+              maxlength="200"
+              placeholder="例：鮭おにぎり、豚汁、キウイ、飲むヨーグルト"
+            ></textarea>
+          </div>
+
+          <div class="cta-wrap">
+            <button type="submit" class="primary-cta-btn" id="mealSubmitBtn">
+              食事記録を送信する
+            </button>
+            <p class="submit-result-box" id="mealSubmitResult" role="status" aria-live="polite" hidden></p>
+          </div>
+        </form>
+      </section>
+
+      <!-- ==================== 4. 食べたいものリクエスト (type: "request") ==================== -->
+      <section id="view-request" class="view-section" aria-label="食べたいものリクエスト">
+        <p class="lead-copy">
+          今食べたいものや、補食・食事で取り入れてみたいメニューがあれば気軽に送ってください。
+        </p>
+
+        <form id="requestForm" novalidate>
+          <!-- 品名 -->
+          <div class="card">
+            <div class="card-header-row card-header-row--tight">
+              <label for="requestFoodInput" class="field-title">食べたいもの（品名）</label>
+              <span class="required-pill">必須</span>
+            </div>
+            <input
+              type="text"
+              id="requestFoodInput"
+              class="text-input"
+              maxlength="80"
+              placeholder="例：牛丼、いちご大福、塩おにぎり"
+              required
+            >
+          </div>
+
+          <!-- カテゴリ -->
+          <div class="card">
+            <div class="card-header-row">
+              <span class="field-title">カテゴリ</span>
+            </div>
+            <div class="chip-grid chip-grid--2col" id="requestCategoryGroup" role="radiogroup" aria-label="カテゴリ">
+              <button type="button" class="choice-chip is-selected" data-value="主食・甘いもの" role="radio" aria-checked="true">主食・甘いもの</button>
+              <button type="button" class="choice-chip" data-value="肉・鉄系" role="radio" aria-checked="false">肉・鉄系</button>
+              <button type="button" class="choice-chip" data-value="塩分" role="radio" aria-checked="false">塩分</button>
+              <button type="button" class="choice-chip" data-value="さっぱり・果物" role="radio" aria-checked="false">さっぱり・果物</button>
+              <button type="button" class="choice-chip" data-value="脂もの" role="radio" aria-checked="false">脂もの</button>
+              <button type="button" class="choice-chip" data-value="冷たいもの" role="radio" aria-checked="false">冷たいもの</button>
+              <button type="button" class="choice-chip choice-chip--wide" data-value="その他" role="radio" aria-checked="false">その他</button>
+            </div>
+          </div>
+
+          <!-- タイミング -->
+          <div class="card">
+            <div class="card-header-row">
+              <span class="field-title">食べたいタイミング</span>
+            </div>
+            <div class="chip-grid" id="requestTimingGroup" role="radiogroup" aria-label="食べたいタイミング">
+              <button type="button" class="choice-chip" data-value="練習前" role="radio" aria-checked="false">練習前</button>
+              <button type="button" class="choice-chip is-selected" data-value="練習後" role="radio" aria-checked="true">練習後</button>
+              <button type="button" class="choice-chip" data-value="補食" role="radio" aria-checked="false">補食</button>
+              <button type="button" class="choice-chip" data-value="朝食" role="radio" aria-checked="false">朝食</button>
+              <button type="button" class="choice-chip" data-value="昼食" role="radio" aria-checked="false">昼食</button>
+              <button type="button" class="choice-chip" data-value="夕食" role="radio" aria-checked="false">夕食</button>
+              <button type="button" class="choice-chip choice-chip--wide" data-value="いつでも" role="radio" aria-checked="false">いつでも</button>
+            </div>
+          </div>
+
+          <!-- 理由 -->
+          <div class="card">
+            <div class="card-header-row card-header-row--tight">
+              <label for="requestReasonInput" class="field-title">理由・今の気分</label>
+              <span class="field-sub">タップまたは自由入力</span>
+            </div>
+            <div class="reason-quick-chips" id="reasonQuickChips">
+              <button type="button" class="quick-pill" data-reason-preset="疲れている">疲れている</button>
+              <button type="button" class="quick-pill" data-reason-preset="エネルギーを入れたい">エネルギーを入れたい</button>
+              <button type="button" class="quick-pill" data-reason-preset="さっぱりしたい">さっぱりしたい</button>
+              <button type="button" class="quick-pill" data-reason-preset="鉄分・スタミナをつけたい">鉄分・スタミナをつけたい</button>
+              <button type="button" class="quick-pill" data-reason-preset="ごほうびに食べたい">ごほうびに食べたい</button>
+            </div>
+            <textarea
+              id="requestReasonInput"
+              class="text-area-input mt-10"
+              rows="2"
+              maxlength="200"
+              placeholder="例：ポイント練習のあとにしっかり食べたい"
+            ></textarea>
+          </div>
+
+          <div class="cta-wrap">
+            <button type="submit" class="primary-cta-btn" id="requestSubmitBtn">
+              リクエストを送信する
+            </button>
+            <p class="submit-result-box" id="requestSubmitResult" role="status" aria-live="polite" hidden></p>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <!-- 片手操作向け4タブボトムナビゲーション -->
+    <nav class="bottom-nav" aria-label="メインメニュー">
+      <button type="button" class="nav-btn is-active" data-nav="proposal" aria-current="page">
+        <span class="nav-icon" aria-hidden="true">🍽️</span>
+        <span class="nav-label">今日の提案</span>
+        <span class="nav-dot" id="ironNavDot" hidden></span>
+      </button>
+      <button type="button" class="nav-btn" data-nav="daily">
+        <span class="nav-icon" aria-hidden="true">📝</span>
+        <span class="nav-label">コンディション</span>
+      </button>
+      <button type="button" class="nav-btn" data-nav="meal">
+        <span class="nav-icon" aria-hidden="true">🥗</span>
+        <span class="nav-label">食事記録</span>
+      </button>
+      <button type="button" class="nav-btn" data-nav="request">
+        <span class="nav-icon" aria-hidden="true">💬</span>
+        <span class="nav-label">リクエスト</span>
+      </button>
+    </nav>
+
+    <!-- トースト通知 -->
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </div>
+
+  <script src="src/nutrition.js"></script>
+  <script src="src/storage.js"></script>
+  <script src="src/api.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
