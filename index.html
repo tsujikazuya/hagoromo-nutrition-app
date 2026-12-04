@@ -641,6 +641,21 @@
           </div>
 
           <div class="card-header-row card-header-row--tight mt-10">
+            <span class="field-title">買い物エリア</span>
+            <span class="field-sub" id="weeklyAreaHint">ももこは三国ヶ丘を自動選択</span>
+          </div>
+          <div class="segmented-2" id="weeklyAreaGroup" role="radiogroup" aria-label="買い物エリア">
+            <button type="button" class="seg-btn is-selected" data-area-key="takaishi" role="radio" aria-checked="true">
+              高石駅周辺
+            </button>
+            <button type="button" class="seg-btn" data-area-key="mikunigaoka" role="radio" aria-checked="false">
+              JR三国ヶ丘駅周辺
+            </button>
+          </div>
+
+          <div class="sub-divider"></div>
+
+          <div class="card-header-row card-header-row--tight">
             <span class="field-title">人数を切り替え</span>
             <span class="value-badge" id="weeklyServingsBadge">1 人分</span>
           </div>
@@ -741,7 +756,7 @@
           <div id="shoppingGroupsContainer" class="shopping-groups-list"></div>
 
           <div class="timing-section-heading">
-            <h2 class="section-heading section-heading--inline">高石駅周辺5店舗のチラシ・狙い目まとめ</h2>
+            <h2 class="section-heading section-heading--inline" id="storeHighlightsHeading">周辺スーパーのチラシ・狙い目まとめ</h2>
           </div>
           <div id="storeHighlightsContainer" class="store-highlights-list"></div>
         </div>

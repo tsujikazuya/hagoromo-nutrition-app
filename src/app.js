@@ -59,6 +59,7 @@
     trainingText: '',
     trainingLoadAuto: false,
     weekly: {
+      areaKey: 'takaishi',
       servings: 1,
       subTab: 'menu',
       selectedDay: 'all',
@@ -204,6 +205,8 @@
     dom.requestSubmitResult = document.getElementById('requestSubmitResult');
 
     // Weekly view
+    dom.weeklyLeadCopy = document.getElementById('weeklyLeadCopy');
+    dom.weeklyAreaGroup = document.getElementById('weeklyAreaGroup');
     dom.weeklyPeriodLabel = document.getElementById('weeklyPeriodLabel');
     dom.weeklyUpdatedLabel = document.getElementById('weeklyUpdatedLabel');
     dom.weeklyServingsBadge = document.getElementById('weeklyServingsBadge');
@@ -227,6 +230,7 @@
     dom.shoppingProgressText = document.getElementById('shoppingProgressText');
     dom.resetShoppingChecksBtn = document.getElementById('resetShoppingChecksBtn');
     dom.shoppingGroupsContainer = document.getElementById('shoppingGroupsContainer');
+    dom.storeHighlightsHeading = document.getElementById('storeHighlightsHeading');
     dom.storeHighlightsContainer = document.getElementById('storeHighlightsContainer');
     dom.weeklyDisclaimer = document.getElementById('weeklyDisclaimer');
 
@@ -306,10 +310,12 @@
         persistCurrentPrefs();
       }
 
+      state.weekly.areaKey = WeeklyPlan.getDefaultAreaForAthlete(code);
       state.pickerOpen = false;
       syncAthleteUI();
       syncAllFormUI();
       renderProposal();
+      renderWeeklyPlan();
       showToast(`${athlete.name}（${athlete.code}）を選択しました`);
     });
   }
@@ -1134,6 +1140,7 @@
 
   /* ==================== 5. 1週間献立＆買い物リスト ==================== */
   function restoreWeeklyState() {
+    state.weekly.areaKey = WeeklyPlan.getDefaultAreaForAthlete(state.athleteCode);
     try {
       const raw = window.localStorage.getItem(WEEKLY_STORAGE_KEY);
       if (!raw) return;
@@ -1170,6 +1177,13 @@
   }
 
   function bindWeeklyEvents() {
+    dom.weeklyAreaGroup.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-area-key]');
+      if (!btn) return;
+      state.weekly.areaKey = WeeklyPlan.resolveAreaKey(btn.dataset.areaKey);
+      renderWeeklyPlan();
+    });
+
     dom.servingsMinusBtn.addEventListener('click', () => {
       updateWeeklyServings(state.weekly.servings - 1);
     });
@@ -1230,7 +1244,10 @@
     });
 
     dom.resetShoppingChecksBtn.addEventListener('click', () => {
-      state.weekly.checkedIds.clear();
+      const currentPlan = WeeklyPlan.buildWeeklyShoppingPlan(state.weekly.servings, state.weekly.areaKey);
+      currentPlan.groups.forEach((g) => {
+        g.items.forEach((item) => state.weekly.checkedIds.delete(item.id));
+      });
       persistWeeklyState();
       renderWeeklyPlan();
       showToast('買い物チェックをリセットしました');
@@ -1239,8 +1256,23 @@
 
   function renderWeeklyPlan(syncInputValue) {
     if (!WeeklyPlan || !dom.weeklyPeriodLabel) return;
-    const plan = WeeklyPlan.buildWeeklyShoppingPlan(state.weekly.servings);
+    const plan = WeeklyPlan.buildWeeklyShoppingPlan(state.weekly.servings, state.weekly.areaKey);
     const n = plan.servings;
+
+    // エリア切替・リード文・見出し
+    if (dom.weeklyLeadCopy) {
+      dom.weeklyLeadCopy.textContent = plan.leadCopy;
+    }
+    if (dom.weeklyAreaGroup) {
+      dom.weeklyAreaGroup.querySelectorAll('[data-area-key]').forEach((btn) => {
+        const selected = btn.dataset.areaKey === plan.areaKey;
+        btn.classList.toggle('is-selected', selected);
+        btn.setAttribute('aria-checked', String(selected));
+      });
+    }
+    if (dom.storeHighlightsHeading) {
+      dom.storeHighlightsHeading.textContent = `${plan.areaLabel}スーパーのチラシ・狙い目まとめ`;
+    }
 
     // ヘッダー・人数・予算サマリー
     dom.weeklyPeriodLabel.textContent = plan.meta.periodLabel;

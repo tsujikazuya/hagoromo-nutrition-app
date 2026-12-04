@@ -279,10 +279,30 @@ test('高石駅周辺1週間献立＆買い物リストが人数変更（1〜20�
   assert.equal(WeeklyPlan.clampServings(0), 1);
   assert.equal(WeeklyPlan.clampServings(99), 20);
 
-  // 体重を減らす表現が一切含まれない
+  // ももこ(H001)はJR三国ヶ丘駅周辺、他選手は高石駅周辺を自動選択
+  assert.equal(WeeklyPlan.getDefaultAreaForAthlete('H001'), 'mikunigaoka');
+  assert.equal(WeeklyPlan.getDefaultAreaForAthlete('H002'), 'takaishi');
+  assert.equal(WeeklyPlan.getDefaultAreaForAthlete('H005'), 'takaishi');
+
+  // JR三国ヶ丘駅周辺プランの検証
+  const mikuni1 = WeeklyPlan.buildWeeklyShoppingPlan(1, 'mikunigaoka');
+  const mikuni5 = WeeklyPlan.buildWeeklyShoppingPlan(5, 'mikunigaoka');
+  assert.equal(mikuni1.areaKey, 'mikunigaoka');
+  assert.equal(mikuni1.days.length, 7);
+  assert.ok(mikuni1.stores.some((s) => s.name.includes('ロピア')));
+  assert.ok(mikuni1.stores.some((s) => s.name.includes('ライフ 百舌鳥')));
+  assert.ok(mikuni1.stores.some((s) => s.name.includes('サンプラザ')));
+  for (const day of mikuni1.days) {
+    assert.ok(day.bentoPrep && day.bentoPrep.length > 0);
+  }
+  const lopiaPork5 = mikuni5.groups[1].items.find((i) => i.id === 'mk_lopia_pork');
+  assert.equal(lopiaPork5.quantityLabel, '3kg');
+
+  // 両エリアとも体重を減らす表現が一切含まれない
   const forbidden = ['減量', 'ダイエット', '痩せ', '体重を落と', '体重を減ら', 'カロリー制限', '食べすぎ'];
-  const serialized = JSON.stringify(plan5);
-  for (const word of forbidden) {
-    assert.equal(serialized.includes(word), false, `1週間献立に禁止表現「${word}」が含まれています`);
+  for (const serialized of [JSON.stringify(plan5), JSON.stringify(mikuni5)]) {
+    for (const word of forbidden) {
+      assert.equal(serialized.includes(word), false, `1週間献立に禁止表現「${word}」が含まれています`);
+    }
   }
 });
