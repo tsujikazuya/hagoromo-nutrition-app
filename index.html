@@ -180,6 +180,57 @@
           </p>
         </article>
 
+        <!-- 今日の具体的な献立提案（寮・自炊向け） -->
+        <article class="card menu-plan-card" id="menuPlanCard" aria-label="今日の献立提案（寮・自炊向け）">
+          <div class="menu-plan-head">
+            <div>
+              <span class="menu-env-tag">寮・自炊モデル</span>
+              <h2 class="section-heading section-heading--inline menu-plan-heading">今日の献立提案</h2>
+            </div>
+            <span class="menu-theme-pill" id="menuThemeTag">通常練習・定番自炊</span>
+          </div>
+
+          <p class="menu-reason-note" id="menuReasonNote"></p>
+
+          <div class="rice-guide-box" id="riceGuideBox">
+            <span class="rice-guide-label">ごはん量の目安</span>
+            <p class="rice-guide-text" id="riceGuideText"></p>
+          </div>
+
+          <div class="menu-title-row">
+            <h3 class="menu-plan-title" id="menuPlanTitle"></h3>
+            <span class="menu-pattern-count" id="menuPatternCount">1 / 3</span>
+          </div>
+
+          <div class="menu-meals-list" id="menuMealsList">
+            <div class="menu-meal-row">
+              <span class="meal-slot-badge meal-slot-badge--breakfast">朝</span>
+              <p class="meal-slot-text" id="menuBreakfastText"></p>
+            </div>
+            <div class="menu-meal-row">
+              <span class="meal-slot-badge meal-slot-badge--lunch">昼</span>
+              <p class="meal-slot-text" id="menuLunchText"></p>
+            </div>
+            <div class="menu-meal-row">
+              <span class="meal-slot-badge meal-slot-badge--snack">補食</span>
+              <p class="meal-slot-text" id="menuSnackText"></p>
+            </div>
+            <div class="menu-meal-row">
+              <span class="meal-slot-badge meal-slot-badge--dinner">夕</span>
+              <p class="meal-slot-text" id="menuDinnerText"></p>
+            </div>
+          </div>
+
+          <div class="cooking-tip-box">
+            <span class="cooking-tip-label">寮・自炊の時短ポイント</span>
+            <p class="cooking-tip-text" id="menuCookingTip"></p>
+          </div>
+
+          <button type="button" class="menu-cycle-btn" id="nextMenuBtn">
+            別の献立パターンを見る（次へ）
+          </button>
+        </article>
+
         <!-- 食欲低下・高疲労時などのサポートメモ -->
         <article id="supportNotesCard" class="card support-notes-card" hidden>
           <h2 class="section-heading">今日の体調に合わせた食べ方のコツ</h2>
@@ -558,6 +609,7 @@
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   </div>
 
+  <script src="src/menus.js"></script>
   <script src="src/nutrition.js"></script>
   <script src="src/storage.js"></script>
   <script src="src/api.js"></script>

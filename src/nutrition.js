@@ -8,6 +8,11 @@
 (function (root) {
   'use strict';
 
+  const Menus =
+    typeof module !== 'undefined' && module.exports
+      ? require('./menus.js')
+      : root.NutritionApp && root.NutritionApp.Menus;
+
   const ATHLETES = [
     { code: 'H001', name: 'ももこ' },
     { code: 'H002', name: 'えみ' },
@@ -360,11 +365,22 @@
       appetite: data.appetite,
       menstruation: data.menstruation
     });
+    const menuPlan =
+      Menus && typeof Menus.selectDailyMenuPlan === 'function'
+        ? Menus.selectDailyMenuPlan({
+            trainingLoad: targets ? targets.trainingLoad : data.trainingLoad,
+            ironPriority,
+            appetite: data.appetite,
+            targetCarbsG: targets ? targets.targetCarbsG : null,
+            patternIndex: data.menuPatternIndex
+          })
+        : null;
 
     return {
       targets,
       ironPriority,
       ironCard,
+      menuPlan,
       timings,
       supportNotes
     };

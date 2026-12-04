@@ -854,6 +854,206 @@ textarea {
   padding: 9px 11px;
 }
 
+/* ==================== 今日の献立提案（寮・自炊向け） ==================== */
+.menu-plan-card {
+  border: 1.5px solid #c5ddd8;
+  background: var(--surface);
+}
+
+.menu-plan-card.is-iron-menu {
+  border-color: #eab3a0;
+}
+
+.menu-plan-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.menu-env-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--primary-dark);
+  background: var(--primary-soft);
+  padding: 2px 8px;
+  border-radius: 6px;
+  margin-bottom: 3px;
+}
+
+.menu-plan-heading {
+  display: block;
+}
+
+.menu-theme-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--primary-dark);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.menu-plan-card.is-iron-menu .menu-theme-pill {
+  background: var(--iron-bg);
+  color: var(--iron-text);
+  border: 1px solid #f0c2b2;
+}
+
+.menu-reason-note {
+  margin: 0 0 11px;
+  font-size: 12.5px;
+  color: var(--text-sub);
+}
+
+.rice-guide-box {
+  background: #fdf8ed;
+  border: 1px solid #ebd7ad;
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+
+.rice-guide-label {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--carbs-text);
+  margin-bottom: 2px;
+}
+
+.rice-guide-text {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #5d3607;
+  line-height: 1.45;
+}
+
+.menu-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.menu-plan-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--text);
+  line-height: 1.35;
+}
+
+.menu-pattern-count {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-sub);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.menu-meals-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.menu-meal-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 11px;
+  border-radius: var(--radius-md);
+  background: #f8faf9;
+  border: 1px solid #e3ebe7;
+}
+
+.meal-slot-badge {
+  min-width: 44px;
+  padding: 3px 6px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+  color: #ffffff;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.meal-slot-badge--breakfast {
+  background: #d07b27;
+}
+
+.meal-slot-badge--lunch {
+  background: #2f7d5b;
+}
+
+.meal-slot-badge--snack {
+  background: #b95745;
+}
+
+.meal-slot-badge--dinner {
+  background: #395c8c;
+}
+
+.meal-slot-text {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.cooking-tip-box {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--primary-soft);
+  border: 1px solid #c5dfd9;
+}
+
+.cooking-tip-label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--primary-dark);
+  margin-bottom: 3px;
+}
+
+.cooking-tip-text {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.menu-cycle-btn {
+  width: 100%;
+  min-height: 50px;
+  margin-top: 12px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--primary);
+  background: #ffffff;
+  color: var(--primary-dark);
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.menu-cycle-btn:active {
+  transform: scale(0.98);
+  background: var(--primary-soft);
+}
+
 /* サポートメモ */
 .support-notes-card {
   background: #f8fbfa;

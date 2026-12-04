@@ -95,8 +95,61 @@ test('練習前・練習後30分以内・夕食の3タイミング提案と食�
   }
 });
 
-test('すべての提案パターンで体重を減らす方向の表現が一切含まれない', () => {
+test('寮・自炊向け献立が負荷・鉄優先・食欲に応じて切り替わり、パターン巡回できる', () => {
+  const normal0 = Nutrition.buildDailyProposal({
+    weightKg: 46,
+    trainingLoad: '普通',
+    menstruation: '通常期',
+    anemiaSigns: 'なし',
+    appetite: '普通',
+    menuPatternIndex: 0
+  });
+  const normal1 = Nutrition.buildDailyProposal({
+    weightKg: 46,
+    trainingLoad: '普通',
+    menstruation: '通常期',
+    anemiaSigns: 'なし',
+    appetite: '普通',
+    menuPatternIndex: 1
+  });
+  assert.equal(normal0.menuPlan.poolKey, '普通');
+  assert.equal(normal0.menuPlan.totalPatterns, 3);
+  assert.notEqual(normal0.menuPlan.plan.id, normal1.menuPlan.plan.id);
+  assert.ok(normal0.menuPlan.riceGuide.riceGramsPerMeal >= 150);
+
+  // 月経中は鉄＋ビタミンC強化献立を最優先
+  const ironMenu = Nutrition.buildDailyProposal({
+    weightKg: 46,
+    trainingLoad: '高い',
+    menstruation: '生理中（軽め）',
+    anemiaSigns: 'なし',
+    appetite: '普通'
+  });
+  assert.equal(ironMenu.menuPlan.poolKey, 'ironPriority');
+  assert.ok(ironMenu.menuPlan.plan.tag.includes('鉄'));
+
+  // 食欲低下時は食べやすい回復献立
+  const gentleMenu = Nutrition.buildDailyProposal({
+    weightKg: 46,
+    trainingLoad: '普通',
+    menstruation: '通常期',
+    anemiaSigns: 'なし',
+    appetite: 'あまりない'
+  });
+  assert.equal(gentleMenu.menuPlan.poolKey, 'lowAppetite');
+  assert.ok(gentleMenu.menuPlan.plan.meals.dinner.length > 0);
+});
+
+test('すべての提案・寮自炊献立パターンで体重を減らす方向の表現が一切含まれない', () => {
+  const Menus = require('../src/menus.js');
   const forbidden = ['減量', 'ダイエット', '痩せ', '体重を落と', '体重を減ら', 'カロリー制限', '食べすぎ'];
+
+  // 全18献立を直接チェック
+  const allMenusSerialized = JSON.stringify(Menus.MENU_POOLS);
+  for (const word of forbidden) {
+    assert.equal(allMenusSerialized.includes(word), false, `献立に禁止表現「${word}」が含まれています`);
+  }
+
   for (const load of ['軽い', '普通', '高い', '試合']) {
     for (const menstruation of Nutrition.MENSTRUATION_OPTIONS) {
       for (const anemiaSigns of Nutrition.ANEMIA_OPTIONS) {

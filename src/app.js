@@ -52,6 +52,8 @@
     activeTab: 'proposal',
     athleteCode: null,
     pickerOpen: false,
+    menuPatternIndex: 0,
+    lastMenuPoolKey: null,
     submitting: {
       daily: false,
       meal: false,
@@ -118,6 +120,19 @@
     dom.targetKcalPerKg = document.getElementById('targetKcalPerKg');
     dom.targetCarbsPerKg = document.getElementById('targetCarbsPerKg');
     dom.targetProteinPerKg = document.getElementById('targetProteinPerKg');
+    dom.menuPlanCard = document.getElementById('menuPlanCard');
+    dom.menuThemeTag = document.getElementById('menuThemeTag');
+    dom.menuReasonNote = document.getElementById('menuReasonNote');
+    dom.riceGuideBox = document.getElementById('riceGuideBox');
+    dom.riceGuideText = document.getElementById('riceGuideText');
+    dom.menuPlanTitle = document.getElementById('menuPlanTitle');
+    dom.menuPatternCount = document.getElementById('menuPatternCount');
+    dom.menuBreakfastText = document.getElementById('menuBreakfastText');
+    dom.menuLunchText = document.getElementById('menuLunchText');
+    dom.menuSnackText = document.getElementById('menuSnackText');
+    dom.menuDinnerText = document.getElementById('menuDinnerText');
+    dom.menuCookingTip = document.getElementById('menuCookingTip');
+    dom.nextMenuBtn = document.getElementById('nextMenuBtn');
     dom.supportNotesCard = document.getElementById('supportNotesCard');
     dom.supportNotesList = document.getElementById('supportNotesList');
     dom.timingListContainer = document.getElementById('timingListContainer');
@@ -400,10 +415,32 @@
       syncConditionStatusUI();
       renderProposal();
     });
+
+    dom.nextMenuBtn.addEventListener('click', () => {
+      state.menuPatternIndex += 1;
+      renderProposal();
+    });
   }
 
   function renderProposal() {
-    const proposal = Nutrition.buildDailyProposal(state.daily);
+    let proposal = Nutrition.buildDailyProposal(
+      Object.assign({}, state.daily, { menuPatternIndex: state.menuPatternIndex })
+    );
+
+    // 負荷や鉄優先状態が切り替わったら1番目の献立から表示し直す
+    if (
+      proposal.menuPlan &&
+      state.lastMenuPoolKey !== null &&
+      state.lastMenuPoolKey !== proposal.menuPlan.poolKey
+    ) {
+      state.menuPatternIndex = 0;
+      proposal = Nutrition.buildDailyProposal(
+        Object.assign({}, state.daily, { menuPatternIndex: 0 })
+      );
+    }
+    if (proposal.menuPlan) {
+      state.lastMenuPoolKey = proposal.menuPlan.poolKey;
+    }
 
     // 鉄優先カード（月経中・貧血サインありで最優先表示）
     dom.ironNavDot.hidden = !proposal.ironPriority;
@@ -467,6 +504,33 @@
       dom.targetCarbsPerKg.textContent = `${t.carbsPerKg} g/kg`;
       dom.targetProteinPerKg.textContent = `${t.proteinPerKg} g/kg`;
       dom.dailyTargetInline.textContent = `${t.targetKcal.toLocaleString('ja-JP')}kcal・炭${t.targetCarbsG}g・た${t.targetProteinG}g`;
+    }
+
+    // 今日の具体的な献立提案（寮・自炊向け）
+    if (proposal.menuPlan && proposal.menuPlan.plan) {
+      const mp = proposal.menuPlan;
+      const plan = mp.plan;
+      dom.menuPlanCard.hidden = false;
+      dom.menuPlanCard.classList.toggle('is-iron-menu', mp.poolKey === 'ironPriority');
+      dom.menuThemeTag.textContent = plan.tag;
+      dom.menuReasonNote.textContent = mp.selectionReason;
+
+      if (mp.riceGuide) {
+        dom.riceGuideBox.hidden = false;
+        dom.riceGuideText.textContent = mp.riceGuide.summary;
+      } else {
+        dom.riceGuideBox.hidden = true;
+      }
+
+      dom.menuPlanTitle.textContent = plan.title;
+      dom.menuPatternCount.textContent = `${mp.patternIndex + 1} / ${mp.totalPatterns}`;
+      dom.menuBreakfastText.textContent = plan.meals.breakfast;
+      dom.menuLunchText.textContent = plan.meals.lunch;
+      dom.menuSnackText.textContent = plan.meals.snack;
+      dom.menuDinnerText.textContent = plan.meals.dinner;
+      dom.menuCookingTip.textContent = plan.cookingTip;
+    } else {
+      dom.menuPlanCard.hidden = true;
     }
 
     // サポートメモ
