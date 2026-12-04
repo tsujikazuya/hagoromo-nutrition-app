@@ -175,3 +175,67 @@ test('すべての提案・寮自炊献立パターンで体重を減らす方�
     }
   }
 });
+
+test('練習内容テキストを自動分析して負荷と食事アドバイスへ反映できる', () => {
+  const TrainingAnalyzer = require('../src/trainingAnalyzer.js');
+
+  const interval = TrainingAnalyzer.analyzeTrainingText('１０００ｍ×５本');
+  assert.equal(interval.matched, true);
+  assert.equal(interval.recommendedLoad, '高い');
+  assert.equal(interval.focus, 'speed_point');
+  assert.ok(interval.metricsSummary.includes('1000m×5本'));
+  assert.ok(interval.mealAdjustments.length >= 1);
+
+  const longRun = TrainingAnalyzer.analyzeTrainingText('18km距離走');
+  assert.equal(longRun.matched, true);
+  assert.equal(longRun.recommendedLoad, '高い');
+  assert.equal(longRun.focus, 'endurance_long');
+  assert.ok(longRun.metricsSummary.includes('18km'));
+
+  const doubleDay = TrainingAnalyzer.analyzeTrainingText('朝ジョグ＋午後本練の二部練');
+  assert.equal(doubleDay.matched, true);
+  assert.equal(doubleDay.recommendedLoad, '高い');
+  assert.equal(doubleDay.isDoubleSession, true);
+  assert.ok(doubleDay.mealAdjustments.some((m) => m.includes('二部練')));
+
+  const race = TrainingAnalyzer.analyzeTrainingText('5000m記録会');
+  assert.equal(race.matched, true);
+  assert.equal(race.recommendedLoad, '試合');
+  assert.equal(race.focus, 'race');
+
+  const jogWithStrength = TrainingAnalyzer.analyzeTrainingText('60分ジョグ＋体幹補強');
+  assert.equal(jogWithStrength.matched, true);
+  assert.equal(jogWithStrength.recommendedLoad, '普通');
+  assert.equal(jogWithStrength.hasStrength, true);
+  assert.ok(jogWithStrength.mealAdjustments.some((m) => m.includes('たんぱく質')));
+
+  const rest = TrainingAnalyzer.analyzeTrainingText('完全休養');
+  assert.equal(rest.matched, true);
+  assert.equal(rest.recommendedLoad, '軽い');
+
+  const shortJog = TrainingAnalyzer.analyzeTrainingText('25分ジョグ');
+  assert.equal(shortJog.matched, true);
+  assert.equal(shortJog.recommendedLoad, '軽い');
+
+  const unknown = TrainingAnalyzer.analyzeTrainingText('メモのみ');
+  assert.equal(unknown.hasInput, true);
+  assert.equal(unknown.matched, false);
+
+  // buildDailyProposal 経由でタイミング別提案にも反映され、禁止表現が一切ない
+  const forbidden = ['減量', 'ダイエット', '痩せ', '体重を落と', '体重を減ら', 'カロリー制限', '食べすぎ'];
+  for (const sample of ['1000m×5本', '18km距離走', '二部練', '5000m記録会', '60分ジョグ＋補強', '完全休養']) {
+    const proposal = Nutrition.buildDailyProposal({
+      weightKg: 46,
+      trainingText: sample,
+      menstruation: '通常期',
+      anemiaSigns: 'なし',
+      appetite: '普通'
+    });
+    assert.equal(proposal.trainingAnalysis.matched, true);
+    assert.ok(proposal.timings.some((t) => Boolean(t.trainingNote)));
+    const serialized = JSON.stringify(proposal);
+    for (const word of forbidden) {
+      assert.equal(serialized.includes(word), false, `「${sample}」の提案に禁止表現「${word}」が含まれています`);
+    }
+  }
+});

@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  const { Nutrition, Storage, Api } = window.NutritionApp;
+  const { Nutrition, Storage, Api, TrainingAnalyzer } = window.NutritionApp;
 
   function getDefaultMealType() {
     const hour = new Date().getHours();
@@ -54,6 +54,8 @@
     pickerOpen: false,
     menuPatternIndex: 0,
     lastMenuPoolKey: null,
+    trainingText: '',
+    trainingLoadAuto: false,
     submitting: {
       daily: false,
       meal: false,
@@ -103,6 +105,14 @@
     // Proposal view
     dom.proposalWeightInput = document.getElementById('proposalWeightInput');
     dom.proposalWeightBadge = document.getElementById('proposalWeightBadge');
+    dom.trainingContentInput = document.getElementById('trainingContentInput');
+    dom.trainingContentClearBtn = document.getElementById('trainingContentClearBtn');
+    dom.trainingPresetChips = document.getElementById('trainingPresetChips');
+    dom.trainingAnalysisBox = document.getElementById('trainingAnalysisBox');
+    dom.trainingAnalysisBadge = document.getElementById('trainingAnalysisBadge');
+    dom.trainingAnalysisMetrics = document.getElementById('trainingAnalysisMetrics');
+    dom.trainingAnalysisReason = document.getElementById('trainingAnalysisReason');
+    dom.loadModeHint = document.getElementById('loadModeHint');
     dom.proposalLoadGroup = document.getElementById('proposalLoadGroup');
     dom.quickMenstruationToggle = document.getElementById('quickMenstruationToggle');
     dom.quickAnemiaToggle = document.getElementById('quickAnemiaToggle');
@@ -131,6 +141,9 @@
     dom.menuLunchText = document.getElementById('menuLunchText');
     dom.menuSnackText = document.getElementById('menuSnackText');
     dom.menuDinnerText = document.getElementById('menuDinnerText');
+    dom.menuTrainingAdjustBox = document.getElementById('menuTrainingAdjustBox');
+    dom.menuTrainingAdjustLabel = document.getElementById('menuTrainingAdjustLabel');
+    dom.menuTrainingAdjustList = document.getElementById('menuTrainingAdjustList');
     dom.menuCookingTip = document.getElementById('menuCookingTip');
     dom.nextMenuBtn = document.getElementById('nextMenuBtn');
     dom.supportNotesCard = document.getElementById('supportNotesCard');
@@ -243,6 +256,10 @@
         state.daily = createDefaultDailyState();
         state.meal = createDefaultMealState();
         state.request = createDefaultRequestState();
+        state.trainingText = '';
+        state.trainingLoadAuto = false;
+        state.menuPatternIndex = 0;
+        state.lastMenuPoolKey = null;
         hideResultBox(dom.dailySubmitResult);
         hideResultBox(dom.mealSubmitResult);
         hideResultBox(dom.requestSubmitResult);
@@ -328,10 +345,34 @@
     renderProposal();
   }
 
-  function updateTrainingLoad(load) {
+  function updateTrainingLoad(load, options) {
+    const opts = options || {};
     state.daily.trainingLoad = load;
+    state.trainingLoadAuto = Boolean(opts.isAuto);
     persistCurrentPrefs();
     syncLoadUI();
+    renderProposal();
+  }
+
+  function applyTrainingText(rawText) {
+    state.trainingText = rawText;
+    if (dom.trainingContentInput.value !== rawText) {
+      dom.trainingContentInput.value = rawText;
+    }
+    dom.trainingContentClearBtn.hidden = !rawText.trim();
+
+    const analysis = TrainingAnalyzer.analyzeTrainingText(rawText);
+    if (analysis.matched && analysis.recommendedLoad) {
+      state.daily.trainingLoad = analysis.recommendedLoad;
+      state.trainingLoadAuto = true;
+      state.menuPatternIndex = analysis.preferredPatternIndex || 0;
+      persistCurrentPrefs();
+      syncLoadUI();
+    } else if (!rawText.trim()) {
+      state.trainingLoadAuto = false;
+      syncLoadUI();
+    }
+
     renderProposal();
   }
 
@@ -358,10 +399,36 @@
       btn.classList.toggle('is-selected', selected);
       btn.setAttribute('aria-checked', String(selected));
     });
+
+    if (dom.loadModeHint) {
+      if (state.trainingLoadAuto && state.trainingText.trim()) {
+        dom.loadModeHint.textContent = '自動選択中（手動可）';
+      } else if (state.trainingText.trim()) {
+        dom.loadModeHint.textContent = '手動で調整中';
+      } else {
+        dom.loadModeHint.textContent = 'タップで手動調整も可';
+      }
+    }
   }
 
   /* ==================== 1. 今日の提案 ==================== */
   function bindProposalEvents() {
+    // 今日の練習内容（自由入力・自動分析）
+    dom.trainingContentInput.addEventListener('input', () => {
+      applyTrainingText(dom.trainingContentInput.value);
+    });
+
+    dom.trainingContentClearBtn.addEventListener('click', () => {
+      applyTrainingText('');
+      dom.trainingContentInput.focus();
+    });
+
+    dom.trainingPresetChips.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-training-preset]');
+      if (!btn) return;
+      applyTrainingText(btn.dataset.trainingPreset);
+    });
+
     // 体重ステッパー（今日の提案＆コンディション両方で共通）
     document.querySelectorAll('[data-weight-delta]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -399,7 +466,7 @@
     dom.proposalLoadGroup.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-load]');
       if (!btn) return;
-      updateTrainingLoad(btn.dataset.load);
+      updateTrainingLoad(btn.dataset.load, { isAuto: false });
     });
 
     dom.quickMenstruationToggle.addEventListener('click', () => {
@@ -424,7 +491,10 @@
 
   function renderProposal() {
     let proposal = Nutrition.buildDailyProposal(
-      Object.assign({}, state.daily, { menuPatternIndex: state.menuPatternIndex })
+      Object.assign({}, state.daily, {
+        trainingText: state.trainingText,
+        menuPatternIndex: state.menuPatternIndex
+      })
     );
 
     // 負荷や鉄優先状態が切り替わったら1番目の献立から表示し直す
@@ -433,13 +503,37 @@
       state.lastMenuPoolKey !== null &&
       state.lastMenuPoolKey !== proposal.menuPlan.poolKey
     ) {
-      state.menuPatternIndex = 0;
+      const preferred =
+        proposal.trainingAnalysis && proposal.trainingAnalysis.matched
+          ? proposal.trainingAnalysis.preferredPatternIndex || 0
+          : 0;
+      state.menuPatternIndex = preferred;
       proposal = Nutrition.buildDailyProposal(
-        Object.assign({}, state.daily, { menuPatternIndex: 0 })
+        Object.assign({}, state.daily, {
+          trainingText: state.trainingText,
+          menuPatternIndex: preferred
+        })
       );
     }
     if (proposal.menuPlan) {
       state.lastMenuPoolKey = proposal.menuPlan.poolKey;
+    }
+
+    // 練習内容の自動分析ボックス
+    const analysis = proposal.trainingAnalysis;
+    if (analysis && analysis.hasInput) {
+      dom.trainingAnalysisBox.hidden = false;
+      dom.trainingAnalysisBox.classList.toggle('is-unmatched', !analysis.matched);
+      if (analysis.matched) {
+        dom.trainingAnalysisBadge.textContent = `自動判定：${analysis.recommendedLoad}（${analysis.focusLabel}）`;
+        dom.trainingAnalysisMetrics.textContent = analysis.metricsSummary || '';
+      } else {
+        dom.trainingAnalysisBadge.textContent = 'ヒント';
+        dom.trainingAnalysisMetrics.textContent = '';
+      }
+      dom.trainingAnalysisReason.textContent = analysis.reason;
+    } else {
+      dom.trainingAnalysisBox.hidden = true;
     }
 
     // 鉄優先カード（月経中・貧血サインありで最優先表示）
@@ -528,6 +622,20 @@
       dom.menuLunchText.textContent = plan.meals.lunch;
       dom.menuSnackText.textContent = plan.meals.snack;
       dom.menuDinnerText.textContent = plan.meals.dinner;
+
+      if (analysis && analysis.matched && analysis.mealAdjustments.length > 0) {
+        dom.menuTrainingAdjustBox.hidden = false;
+        dom.menuTrainingAdjustLabel.textContent = `練習内容（${analysis.focusLabel}）に合わせた食事ポイント`;
+        dom.menuTrainingAdjustList.textContent = '';
+        analysis.mealAdjustments.forEach((tip) => {
+          const li = document.createElement('li');
+          li.textContent = tip;
+          dom.menuTrainingAdjustList.appendChild(li);
+        });
+      } else {
+        dom.menuTrainingAdjustBox.hidden = true;
+      }
+
       dom.menuCookingTip.textContent = plan.cookingTip;
     } else {
       dom.menuPlanCard.hidden = true;
@@ -598,6 +706,12 @@
       card.appendChild(head);
       card.appendChild(headline);
       card.appendChild(detail);
+      if (slot.trainingNote) {
+        const trainingNoteEl = document.createElement('p');
+        trainingNoteEl.className = 'timing-training-note';
+        trainingNoteEl.textContent = slot.trainingNote;
+        card.appendChild(trainingNoteEl);
+      }
       card.appendChild(box);
 
       dom.timingListContainer.appendChild(card);
@@ -965,6 +1079,10 @@
   }
 
   function syncAllFormUI() {
+    if (dom.trainingContentInput.value !== state.trainingText) {
+      dom.trainingContentInput.value = state.trainingText;
+    }
+    dom.trainingContentClearBtn.hidden = !state.trainingText.trim();
     syncWeightUI();
     syncLoadUI();
     syncFatigueUI();

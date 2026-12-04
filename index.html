@@ -96,8 +96,48 @@
 
           <div class="sub-divider"></div>
 
+          <div class="card-header-row card-header-row--tight">
+            <label for="trainingContentInput" class="field-title">今日の練習内容</label>
+            <span class="field-sub">自動で負荷判定＆献立反映</span>
+          </div>
+          <div class="training-input-row">
+            <input
+              type="text"
+              id="trainingContentInput"
+              class="text-input training-text-input"
+              maxlength="120"
+              placeholder="例：1000m×5本、18km距離走、休養"
+              aria-label="今日の練習内容（自由入力）"
+            >
+            <button
+              type="button"
+              class="clear-inline-btn"
+              id="trainingContentClearBtn"
+              aria-label="練習内容をクリア"
+              hidden
+            >×</button>
+          </div>
+          <div class="training-presets" id="trainingPresetChips" aria-label="練習内容の入力例">
+            <button type="button" class="quick-pill" data-training-preset="1000m×5本">1000m×5本</button>
+            <button type="button" class="quick-pill" data-training-preset="18km距離走">18km距離走</button>
+            <button type="button" class="quick-pill" data-training-preset="60分ジョグ">60分ジョグ</button>
+            <button type="button" class="quick-pill" data-training-preset="二部練">二部練</button>
+            <button type="button" class="quick-pill" data-training-preset="5000m記録会">5000m記録会</button>
+            <button type="button" class="quick-pill" data-training-preset="休養・軽め">休養・軽め</button>
+          </div>
+          <div class="training-analysis-box" id="trainingAnalysisBox" role="status" aria-live="polite" hidden>
+            <div class="training-analysis-top">
+              <span class="analysis-badge" id="trainingAnalysisBadge">自動判定</span>
+              <span class="analysis-metrics" id="trainingAnalysisMetrics"></span>
+            </div>
+            <p class="training-analysis-reason" id="trainingAnalysisReason"></p>
+          </div>
+
+          <div class="sub-divider"></div>
+
           <div class="card-header-row">
             <span class="field-title">今日の練習負荷</span>
+            <span class="field-sub" id="loadModeHint">タップで手動調整も可</span>
           </div>
           <div class="load-grid" id="proposalLoadGroup" role="radiogroup" aria-label="今日の練習負荷">
             <button type="button" class="load-card" data-load="軽い" role="radio" aria-checked="false">
@@ -219,6 +259,11 @@
               <span class="meal-slot-badge meal-slot-badge--dinner">夕</span>
               <p class="meal-slot-text" id="menuDinnerText"></p>
             </div>
+          </div>
+
+          <div class="training-adjust-box" id="menuTrainingAdjustBox" hidden>
+            <span class="training-adjust-label" id="menuTrainingAdjustLabel">練習内容に合わせた食事ポイント</span>
+            <ul class="training-adjust-list" id="menuTrainingAdjustList"></ul>
           </div>
 
           <div class="cooking-tip-box">
@@ -609,6 +654,7 @@
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   </div>
 
+  <script src="src/trainingAnalyzer.js"></script>
   <script src="src/menus.js"></script>
   <script src="src/nutrition.js"></script>
   <script src="src/storage.js"></script>

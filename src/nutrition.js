@@ -13,6 +13,11 @@
       ? require('./menus.js')
       : root.NutritionApp && root.NutritionApp.Menus;
 
+  const TrainingAnalyzer =
+    typeof module !== 'undefined' && module.exports
+      ? require('./trainingAnalyzer.js')
+      : root.NutritionApp && root.NutritionApp.TrainingAnalyzer;
+
   const ATHLETES = [
     { code: 'H001', name: 'ももこ' },
     { code: 'H002', name: 'えみ' },
@@ -351,15 +356,33 @@
    */
   function buildDailyProposal(input) {
     const data = input || {};
-    const targets = calculateTargets(data.weightKg, data.trainingLoad);
+    const trainingAnalysis =
+      data.trainingAnalysis ||
+      (TrainingAnalyzer && typeof TrainingAnalyzer.analyzeTrainingText === 'function'
+        ? TrainingAnalyzer.analyzeTrainingText(data.trainingText || '')
+        : null);
+
+    const effectiveLoad =
+      data.trainingLoad ||
+      (trainingAnalysis && trainingAnalysis.matched ? trainingAnalysis.recommendedLoad : '普通');
+
+    const targets = calculateTargets(data.weightKg, effectiveLoad);
     const ironPriority = isIronPriorityDay(data.menstruation, data.anemiaSigns);
     const ironCard = ironPriority
       ? buildIronPriorityCard(data.menstruation, data.anemiaSigns)
       : null;
-    const timings = buildTimingProposals(
-      targets ? targets.trainingLoad : data.trainingLoad,
+    const rawTimings = buildTimingProposals(
+      targets ? targets.trainingLoad : effectiveLoad,
       ironPriority
     );
+    const timings = rawTimings.map((slot) => {
+      const extra =
+        trainingAnalysis && trainingAnalysis.matched && trainingAnalysis.timingExtras
+          ? trainingAnalysis.timingExtras[slot.id]
+          : '';
+      return Object.assign({}, slot, { trainingNote: extra || '' });
+    });
+
     const supportNotes = buildSupportNotes({
       fatigue: Number(data.fatigue) || 0,
       appetite: data.appetite,
@@ -368,7 +391,7 @@
     const menuPlan =
       Menus && typeof Menus.selectDailyMenuPlan === 'function'
         ? Menus.selectDailyMenuPlan({
-            trainingLoad: targets ? targets.trainingLoad : data.trainingLoad,
+            trainingLoad: targets ? targets.trainingLoad : effectiveLoad,
             ironPriority,
             appetite: data.appetite,
             targetCarbsG: targets ? targets.targetCarbsG : null,
@@ -380,6 +403,7 @@
       targets,
       ironPriority,
       ironCard,
+      trainingAnalysis,
       menuPlan,
       timings,
       supportNotes

@@ -1054,6 +1054,142 @@ textarea {
   background: var(--primary-soft);
 }
 
+/* ==================== 今日の練習内容 自動分析 ==================== */
+.training-input-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.training-text-input {
+  padding-right: 44px;
+}
+
+.clear-inline-btn {
+  position: absolute;
+  right: 8px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: #e2eae6;
+  color: var(--text-sub);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.clear-inline-btn:active {
+  background: #cfdcd6;
+}
+
+.training-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 9px;
+}
+
+.training-presets .quick-pill {
+  min-height: 36px;
+  padding: 5px 10px;
+  font-size: 12.5px;
+}
+
+.training-analysis-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--primary-soft);
+  border: 1.5px solid #b5d8d0;
+}
+
+.training-analysis-box.is-unmatched {
+  background: var(--surface-soft);
+  border-color: var(--border);
+}
+
+.training-analysis-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.analysis-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.training-analysis-box.is-unmatched .analysis-badge {
+  background: var(--text-sub);
+}
+
+.analysis-metrics {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--primary-dark);
+}
+
+.training-analysis-reason {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.training-adjust-box {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: #eef4fa;
+  border: 1px solid #c3d7ec;
+}
+
+.training-adjust-label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--protein-text);
+  margin-bottom: 4px;
+}
+
+.training-adjust-list {
+  margin: 0;
+  padding-left: 17px;
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.training-adjust-list li + li {
+  margin-top: 4px;
+}
+
+.timing-training-note {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: #eef4fa;
+  border: 1px solid #c9dcf0;
+  color: var(--protein-text);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
 /* サポートメモ */
 .support-notes-card {
   background: #f8fbfa;
