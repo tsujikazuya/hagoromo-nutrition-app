@@ -239,3 +239,44 @@ test('練習内容テキストを自動分析して負荷と食事アドバイ�
     }
   }
 });
+
+test('高石駅周辺1週間献立＆買い物リストが人数変更（1〜20人）で正しくスケールする', () => {
+  const WeeklyPlan = require('../src/weeklyPlan.js');
+
+  const plan1 = WeeklyPlan.buildWeeklyShoppingPlan(1);
+  const plan5 = WeeklyPlan.buildWeeklyShoppingPlan(5);
+
+  assert.equal(plan1.servings, 1);
+  assert.equal(plan5.servings, 5);
+  assert.equal(plan1.days.length, 7);
+  assert.equal(plan1.stores.length, 5);
+  assert.equal(plan1.groups.length, 4);
+
+  // 若どりもも肉：1人=600g -> 5人=3kg
+  const chicken1 = plan1.groups[0].items.find((i) => i.id === 'life_chicken');
+  const chicken5 = plan5.groups[0].items.find((i) => i.id === 'life_chicken');
+  assert.equal(chicken1.quantityLabel, '600g');
+  assert.equal(chicken5.quantityLabel, '3kg');
+  assert.equal(chicken5.purchaseYen, chicken1.purchaseYen * 5);
+
+  // 生丸餅(1kg袋)：1人=1袋 -> 5人=2袋（まとめ買い切り上げ）
+  const mochi1 = plan1.groups[0].items.find((i) => i.id === 'life_mochi');
+  const mochi5 = plan5.groups[0].items.find((i) => i.id === 'life_mochi');
+  assert.equal(mochi1.quantityLabel, '1袋（1kg）');
+  assert.equal(mochi5.quantityLabel, '2袋（1kg）');
+
+  // お米目安：1人=2.0kg -> 5人=10.0kg
+  assert.equal(plan1.summary.riceKg, 2.0);
+  assert.equal(plan5.summary.riceKg, 10.0);
+
+  // 人数上限・下限クランプ
+  assert.equal(WeeklyPlan.clampServings(0), 1);
+  assert.equal(WeeklyPlan.clampServings(99), 20);
+
+  // 体重を減らす表現が一切含まれない
+  const forbidden = ['減量', 'ダイエット', '痩せ', '体重を落と', '体重を減ら', 'カロリー制限', '食べすぎ'];
+  const serialized = JSON.stringify(plan5);
+  for (const word of forbidden) {
+    assert.equal(serialized.includes(word), false, `1週間献立に禁止表現「${word}」が含まれています`);
+  }
+});

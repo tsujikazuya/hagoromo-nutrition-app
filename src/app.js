@@ -4,7 +4,9 @@
 (function () {
   'use strict';
 
-  const { Nutrition, Storage, Api, TrainingAnalyzer } = window.NutritionApp;
+  const { Nutrition, Storage, Api, TrainingAnalyzer, WeeklyPlan } = window.NutritionApp;
+
+  const WEEKLY_STORAGE_KEY = 'hagoromo_nutrition_weekly_v1';
 
   function getDefaultMealType() {
     const hour = new Date().getHours();
@@ -56,6 +58,12 @@
     lastMenuPoolKey: null,
     trainingText: '',
     trainingLoadAuto: false,
+    weekly: {
+      servings: 1,
+      subTab: 'menu',
+      selectedDay: 'all',
+      checkedIds: new Set()
+    },
     submitting: {
       daily: false,
       meal: false,
@@ -73,9 +81,11 @@
     cacheDom();
     renderTodayDate();
     restoreAthleteAndPrefs();
+    restoreWeeklyState();
     bindAthleteEvents();
     bindNavEvents();
     bindProposalEvents();
+    bindWeeklyEvents();
     bindDailyEvents();
     bindMealEvents();
     bindRequestEvents();
@@ -83,6 +93,7 @@
     syncAthleteUI();
     syncAllFormUI();
     renderProposal();
+    renderWeeklyPlan();
   }
 
   function cacheDom() {
@@ -95,6 +106,7 @@
     // Views & Nav
     dom.views = {
       proposal: document.getElementById('view-proposal'),
+      weekly: document.getElementById('view-weekly'),
       daily: document.getElementById('view-daily'),
       meal: document.getElementById('view-meal'),
       request: document.getElementById('view-request')
@@ -190,6 +202,32 @@
     dom.requestReasonInput = document.getElementById('requestReasonInput');
     dom.requestSubmitBtn = document.getElementById('requestSubmitBtn');
     dom.requestSubmitResult = document.getElementById('requestSubmitResult');
+
+    // Weekly view
+    dom.weeklyPeriodLabel = document.getElementById('weeklyPeriodLabel');
+    dom.weeklyUpdatedLabel = document.getElementById('weeklyUpdatedLabel');
+    dom.weeklyServingsBadge = document.getElementById('weeklyServingsBadge');
+    dom.servingsMinusBtn = document.getElementById('servingsMinusBtn');
+    dom.servingsPlusBtn = document.getElementById('servingsPlusBtn');
+    dom.weeklyServingsInput = document.getElementById('weeklyServingsInput');
+    dom.servingsPresetRow = document.getElementById('servingsPresetRow');
+    dom.budgetTotalLabel = document.getElementById('budgetTotalLabel');
+    dom.budgetPurchaseValue = document.getElementById('budgetPurchaseValue');
+    dom.budgetDailyValue = document.getElementById('budgetDailyValue');
+    dom.budgetWithRiceSub = document.getElementById('budgetWithRiceSub');
+    dom.budgetRiceKgValue = document.getElementById('budgetRiceKgValue');
+    dom.budgetRiceYenSub = document.getElementById('budgetRiceYenSub');
+    dom.weeklySubtabGroup = document.getElementById('weeklySubtabGroup');
+    dom.weeklyPanelMenu = document.getElementById('weeklyPanelMenu');
+    dom.weeklyPanelShopping = document.getElementById('weeklyPanelShopping');
+    dom.weeklyDayFilter = document.getElementById('weeklyDayFilter');
+    dom.weeklyIronBoostList = document.getElementById('weeklyIronBoostList');
+    dom.weeklyDaysContainer = document.getElementById('weeklyDaysContainer');
+    dom.shoppingProgressText = document.getElementById('shoppingProgressText');
+    dom.resetShoppingChecksBtn = document.getElementById('resetShoppingChecksBtn');
+    dom.shoppingGroupsContainer = document.getElementById('shoppingGroupsContainer');
+    dom.storeHighlightsContainer = document.getElementById('storeHighlightsContainer');
+    dom.weeklyDisclaimer = document.getElementById('weeklyDisclaimer');
 
     // Toast
     dom.toast = document.getElementById('toast');
@@ -1091,6 +1129,367 @@
     syncSleepUI(true);
     syncMealUI();
     syncRequestUI();
+  }
+
+  /* ==================== 5. 1週間献立＆買い物リスト ==================== */
+  function restoreWeeklyState() {
+    try {
+      const raw = window.localStorage.getItem(WEEKLY_STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed.servings === 'number') {
+        state.weekly.servings = WeeklyPlan.clampServings(parsed.servings);
+      }
+      if (parsed && Array.isArray(parsed.checkedIds)) {
+        state.weekly.checkedIds = new Set(parsed.checkedIds);
+      }
+    } catch (_) {
+      // ignore storage errors
+    }
+  }
+
+  function persistWeeklyState() {
+    try {
+      window.localStorage.setItem(
+        WEEKLY_STORAGE_KEY,
+        JSON.stringify({
+          servings: state.weekly.servings,
+          checkedIds: Array.from(state.weekly.checkedIds)
+        })
+      );
+    } catch (_) {
+      // ignore storage errors
+    }
+  }
+
+  function updateWeeklyServings(nextServings) {
+    state.weekly.servings = WeeklyPlan.clampServings(nextServings);
+    persistWeeklyState();
+    renderWeeklyPlan();
+  }
+
+  function bindWeeklyEvents() {
+    dom.servingsMinusBtn.addEventListener('click', () => {
+      updateWeeklyServings(state.weekly.servings - 1);
+    });
+
+    dom.servingsPlusBtn.addEventListener('click', () => {
+      updateWeeklyServings(state.weekly.servings + 1);
+    });
+
+    dom.weeklyServingsInput.addEventListener('input', () => {
+      const val = Number(dom.weeklyServingsInput.value);
+      if (Number.isFinite(val) && val >= 1 && val <= 20) {
+        state.weekly.servings = WeeklyPlan.clampServings(val);
+        persistWeeklyState();
+        renderWeeklyPlan(false);
+      }
+    });
+
+    dom.weeklyServingsInput.addEventListener('blur', () => {
+      const val = Number(dom.weeklyServingsInput.value);
+      if (!Number.isFinite(val) || val < 1 || val > 20) {
+        dom.weeklyServingsInput.value = String(state.weekly.servings);
+      } else {
+        updateWeeklyServings(val);
+      }
+    });
+
+    dom.servingsPresetRow.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-servings-preset]');
+      if (!btn) return;
+      updateWeeklyServings(Number(btn.dataset.servingsPreset));
+    });
+
+    dom.weeklySubtabGroup.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-weekly-tab]');
+      if (!btn) return;
+      state.weekly.subTab = btn.dataset.weeklyTab;
+      renderWeeklyPlan();
+    });
+
+    dom.weeklyDayFilter.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-day-key]');
+      if (!btn) return;
+      state.weekly.selectedDay = btn.dataset.dayKey;
+      renderWeeklyPlan();
+    });
+
+    dom.shoppingGroupsContainer.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-shopping-item-id]');
+      if (!btn) return;
+      const id = btn.dataset.shoppingItemId;
+      if (state.weekly.checkedIds.has(id)) {
+        state.weekly.checkedIds.delete(id);
+      } else {
+        state.weekly.checkedIds.add(id);
+      }
+      persistWeeklyState();
+      renderWeeklyPlan();
+    });
+
+    dom.resetShoppingChecksBtn.addEventListener('click', () => {
+      state.weekly.checkedIds.clear();
+      persistWeeklyState();
+      renderWeeklyPlan();
+      showToast('買い物チェックをリセットしました');
+    });
+  }
+
+  function renderWeeklyPlan(syncInputValue) {
+    if (!WeeklyPlan || !dom.weeklyPeriodLabel) return;
+    const plan = WeeklyPlan.buildWeeklyShoppingPlan(state.weekly.servings);
+    const n = plan.servings;
+
+    // ヘッダー・人数・予算サマリー
+    dom.weeklyPeriodLabel.textContent = plan.meta.periodLabel;
+    dom.weeklyUpdatedLabel.textContent = plan.meta.updatedLabel;
+    dom.weeklyServingsBadge.textContent = `${n} 人分`;
+    if (syncInputValue !== false && document.activeElement !== dom.weeklyServingsInput) {
+      dom.weeklyServingsInput.value = String(n);
+    }
+    dom.servingsPresetRow.querySelectorAll('[data-servings-preset]').forEach((btn) => {
+      btn.classList.toggle('is-selected', Number(btn.dataset.servingsPreset) === n);
+    });
+
+    dom.budgetTotalLabel.textContent = `${n}人分 1週間目安`;
+    dom.budgetPurchaseValue.textContent = `¥${plan.summary.totalPurchaseYen.toLocaleString('ja-JP')}`;
+    dom.budgetDailyValue.textContent = `¥${plan.summary.perPersonPerDayYen.toLocaleString('ja-JP')}`;
+    dom.budgetWithRiceSub.textContent = `米込約¥${plan.summary.perPersonPerDayWithRiceYen.toLocaleString('ja-JP')}/日`;
+    dom.budgetRiceKgValue.textContent = `${plan.summary.riceKg.toFixed(1)}kg`;
+    dom.budgetRiceYenSub.textContent = `約¥${plan.summary.riceYen.toLocaleString('ja-JP')}`;
+    dom.weeklyDisclaimer.textContent = plan.meta.disclaimer;
+
+    // サブタブ切替
+    const isShopping = state.weekly.subTab === 'shopping';
+    dom.weeklyPanelMenu.hidden = isShopping;
+    dom.weeklyPanelShopping.hidden = !isShopping;
+    dom.weeklySubtabGroup.querySelectorAll('[data-weekly-tab]').forEach((btn) => {
+      const selected = btn.dataset.weeklyTab === state.weekly.subTab;
+      btn.classList.toggle('is-selected', selected);
+      btn.setAttribute('aria-selected', String(selected));
+    });
+
+    // 鉄＋ビタミンCブースト
+    dom.weeklyIronBoostList.textContent = '';
+    plan.ironBoostNotes.forEach((note) => {
+      const li = document.createElement('li');
+      li.textContent = note;
+      dom.weeklyIronBoostList.appendChild(li);
+    });
+
+    // 曜日フィルター＆7日分献立
+    dom.weeklyDayFilter.querySelectorAll('[data-day-key]').forEach((btn) => {
+      const selected = btn.dataset.dayKey === state.weekly.selectedDay;
+      btn.classList.toggle('is-selected', selected);
+      btn.setAttribute('aria-selected', String(selected));
+    });
+
+    const filteredDays =
+      state.weekly.selectedDay === 'all'
+        ? plan.days
+        : plan.days.filter((d) => d.key === state.weekly.selectedDay);
+
+    dom.weeklyDaysContainer.textContent = '';
+    filteredDays.forEach((day) => {
+      const card = document.createElement('article');
+      card.className = 'weekly-day-card';
+
+      const head = document.createElement('div');
+      head.className = 'weekly-day-head';
+
+      const dateEl = document.createElement('h3');
+      dateEl.className = 'weekly-day-date';
+      dateEl.textContent = day.dateLabel;
+
+      const loadEl = document.createElement('span');
+      const loadModifier =
+        day.loadLevel === '高い'
+          ? 'weekly-load-pill--high'
+          : day.loadLevel === '軽い'
+            ? 'weekly-load-pill--light'
+            : '';
+      loadEl.className = `weekly-load-pill ${loadModifier}`.trim();
+      loadEl.textContent = day.loadLabel;
+
+      head.appendChild(dateEl);
+      head.appendChild(loadEl);
+
+      const dealEl = document.createElement('p');
+      dealEl.className = 'weekly-deal-tag';
+      dealEl.textContent = `★ ${day.dealTag}`;
+
+      const mealsWrap = document.createElement('div');
+      mealsWrap.className = 'menu-meals-list';
+
+      const slots = [
+        { cls: 'breakfast', label: '朝', text: day.breakfast },
+        { cls: 'lunch', label: '昼', text: day.lunch },
+        { cls: 'snack', label: '補食', text: day.snack },
+        { cls: 'dinner', label: '夕', text: day.dinner }
+      ];
+      slots.forEach((slot) => {
+        const row = document.createElement('div');
+        row.className = 'menu-meal-row';
+
+        const badge = document.createElement('span');
+        badge.className = `meal-slot-badge meal-slot-badge--${slot.cls}`;
+        badge.textContent = slot.label;
+
+        const text = document.createElement('p');
+        text.className = 'meal-slot-text';
+        text.textContent = slot.text;
+
+        row.appendChild(badge);
+        row.appendChild(text);
+        mealsWrap.appendChild(row);
+      });
+
+      card.appendChild(head);
+      card.appendChild(dealEl);
+      card.appendChild(mealsWrap);
+      dom.weeklyDaysContainer.appendChild(card);
+    });
+
+    // 店舗別チェック式買い物リスト
+    let totalItemCount = 0;
+    let checkedItemCount = 0;
+
+    dom.shoppingGroupsContainer.textContent = '';
+    plan.groups.forEach((group) => {
+      const card = document.createElement('article');
+      card.className = 'shopping-group-card';
+
+      const head = document.createElement('div');
+      head.className = 'shopping-group-head';
+
+      const titleWrap = document.createElement('div');
+      const title = document.createElement('h3');
+      title.className = 'shopping-store-title';
+      title.textContent = group.storeName;
+
+      const hint = document.createElement('p');
+      hint.className = 'shopping-store-hint';
+      hint.textContent = group.timingHint;
+
+      titleWrap.appendChild(title);
+      titleWrap.appendChild(hint);
+
+      const subtotal = document.createElement('span');
+      subtotal.className = 'shopping-subtotal-pill';
+      subtotal.textContent = `小計 約¥${group.subtotalPurchaseYen.toLocaleString('ja-JP')}`;
+
+      head.appendChild(titleWrap);
+      head.appendChild(subtotal);
+
+      const list = document.createElement('div');
+      list.className = 'shopping-items-list';
+
+      group.items.forEach((item) => {
+        totalItemCount += 1;
+        const checked = state.weekly.checkedIds.has(item.id);
+        if (checked) checkedItemCount += 1;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `shopping-item-btn${checked ? ' is-checked' : ''}`;
+        btn.dataset.shoppingItemId = item.id;
+        btn.setAttribute('aria-pressed', String(checked));
+
+        const checkBox = document.createElement('span');
+        checkBox.className = 'shopping-check-box';
+        checkBox.setAttribute('aria-hidden', 'true');
+        checkBox.textContent = '✓';
+
+        const body = document.createElement('div');
+        body.className = 'shopping-item-body';
+
+        const top = document.createElement('div');
+        top.className = 'shopping-item-top';
+
+        const nameEl = document.createElement('span');
+        nameEl.className = 'shopping-item-name';
+        nameEl.textContent = item.name;
+
+        const priceEl = document.createElement('span');
+        priceEl.className = 'shopping-item-price';
+        priceEl.textContent = `約¥${item.purchaseYen.toLocaleString('ja-JP')}`;
+
+        top.appendChild(nameEl);
+        top.appendChild(priceEl);
+
+        const meta = document.createElement('div');
+        meta.className = 'shopping-item-meta';
+
+        const qtyEl = document.createElement('span');
+        qtyEl.className = 'shopping-qty-badge';
+        qtyEl.textContent = `${n}人分：${item.quantityLabel}`;
+        meta.appendChild(qtyEl);
+
+        if (item.isFlyerPrice) {
+          const flyerEl = document.createElement('span');
+          flyerEl.className = 'flyer-badge';
+          flyerEl.textContent = 'チラシ特価';
+          meta.appendChild(flyerEl);
+        }
+
+        const noteEl = document.createElement('p');
+        noteEl.className = 'shopping-item-note';
+        noteEl.textContent = item.note;
+
+        body.appendChild(top);
+        body.appendChild(meta);
+        body.appendChild(noteEl);
+
+        btn.appendChild(checkBox);
+        btn.appendChild(body);
+        list.appendChild(btn);
+      });
+
+      card.appendChild(head);
+      card.appendChild(list);
+      dom.shoppingGroupsContainer.appendChild(card);
+    });
+
+    dom.shoppingProgressText.textContent = `チェック済み ${checkedItemCount} / ${totalItemCount} 品目（${n}人分）`;
+
+    // 店舗別特売カード
+    dom.storeHighlightsContainer.textContent = '';
+    plan.stores.forEach((store) => {
+      const card = document.createElement('article');
+      card.className = 'store-highlight-card';
+
+      const head = document.createElement('div');
+      head.className = 'store-highlight-head';
+
+      const name = document.createElement('span');
+      name.className = 'store-highlight-name';
+      name.textContent = store.name;
+
+      const hours = document.createElement('span');
+      hours.className = 'store-highlight-hours';
+      hours.textContent = store.hours;
+
+      head.appendChild(name);
+      head.appendChild(hours);
+
+      const badge = document.createElement('span');
+      badge.className = 'store-highlight-badge';
+      badge.textContent = store.badge;
+
+      const ul = document.createElement('ul');
+      ul.className = 'store-highlight-deals';
+      store.deals.forEach((deal) => {
+        const li = document.createElement('li');
+        li.textContent = deal;
+        ul.appendChild(li);
+      });
+
+      card.appendChild(head);
+      card.appendChild(badge);
+      card.appendChild(ul);
+      dom.storeHighlightsContainer.appendChild(card);
+    });
   }
 
   /* ==================== 共通送信処理 ==================== */

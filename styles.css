@@ -1547,7 +1547,7 @@ textarea {
   backdrop-filter: blur(8px);
   border-top: 1px solid var(--border);
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   z-index: 40;
 }
 
@@ -1560,15 +1560,17 @@ textarea {
   align-items: center;
   justify-content: center;
   gap: 3px;
-  padding: 4px 2px;
+  padding: 4px 1px;
   color: var(--text-sub);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
   cursor: pointer;
 }
 
 .nav-icon {
-  font-size: 20px;
+  font-size: 19px;
   line-height: 1;
 }
 
@@ -1580,7 +1582,7 @@ textarea {
   content: "";
   position: absolute;
   top: 0;
-  width: 40px;
+  width: 34px;
   height: 3px;
   border-radius: 0 0 4px 4px;
   background: var(--primary);
@@ -1589,11 +1591,449 @@ textarea {
 .nav-dot {
   position: absolute;
   top: 10px;
-  right: calc(50% - 20px);
-  width: 9px;
-  height: 9px;
+  right: calc(50% - 18px);
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--accent);
+}
+
+/* ==================== 1週間献立＆買い物リスト ==================== */
+.weekly-control-card {
+  background: #ffffff;
+  border: 1.5px solid #c8deda;
+}
+
+.weekly-meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.weekly-period-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.weekly-budget-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.budget-tile {
+  border-radius: var(--radius-md);
+  padding: 10px 6px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.budget-tile--total {
+  background: var(--kcal-bg);
+  color: var(--kcal-text);
+}
+
+.budget-tile--daily {
+  background: var(--carbs-bg);
+  color: var(--carbs-text);
+}
+
+.budget-tile--rice {
+  background: var(--protein-bg);
+  color: var(--protein-text);
+}
+
+.budget-label {
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.budget-value {
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.budget-sub {
+  font-size: 10px;
+  font-weight: 700;
+  opacity: 0.85;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.segmented-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.weekly-subtabs {
+  margin-bottom: 14px;
+}
+
+.day-filter-bar {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 5px;
+  margin-bottom: 12px;
+}
+
+.day-chip {
+  min-height: 42px;
+  padding: 4px 2px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.day-chip[data-day-key="all"] {
+  font-size: 11px;
+}
+
+.day-chip.is-selected {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.weekly-iron-box {
+  background: var(--iron-bg);
+  border: 1.5px solid #efb8a5;
+  padding: 13px 14px;
+}
+
+.weekly-iron-title {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--iron-text);
+}
+
+.weekly-iron-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12.5px;
+  color: #5e2414;
+  line-height: 1.5;
+}
+
+.weekly-iron-list li + li {
+  margin-top: 4px;
+}
+
+.weekly-day-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow-sm);
+}
+
+.weekly-day-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.weekly-day-date {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--text);
+}
+
+.weekly-load-pill {
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+}
+
+.weekly-load-pill--high {
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+}
+
+.weekly-load-pill--light {
+  background: #edf3fa;
+  color: var(--protein-text);
+}
+
+.weekly-deal-tag {
+  margin: 0 0 9px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: #fdf8ed;
+  border: 1px solid #ebd7ad;
+  color: #6b4009;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* 買い物リスト */
+.shopping-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 0 2px;
+}
+
+.shopping-progress-text {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--primary-dark);
+}
+
+.reset-check-btn {
+  min-height: 36px;
+  padding: 0 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-sub);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+#servingsPresetRow .quick-pill {
+  padding: 6px 4px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.shopping-group-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.shopping-group-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.shopping-store-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--primary-dark);
+}
+
+.shopping-store-hint {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--text-sub);
+}
+
+.shopping-subtotal-pill {
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--text);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.shopping-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.shopping-item-btn {
+  width: 100%;
+  padding: 10px 11px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  background: #fbfcfb;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.shopping-item-btn.is-checked {
+  background: #f1f7f4;
+  border-color: #a9d0c4;
+}
+
+.shopping-item-btn.is-checked .shopping-item-name {
+  text-decoration: line-through;
+  color: var(--text-sub);
+}
+
+.shopping-check-box {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 2px solid #aac0b9;
+  background: #ffffff;
+  color: transparent;
+  font-size: 16px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.shopping-item-btn.is-checked .shopping-check-box {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.shopping-item-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.shopping-item-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.shopping-item-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.35;
+}
+
+.shopping-item-price {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--primary-dark);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.shopping-item-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.shopping-qty-badge {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+}
+
+.flyer-badge {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+}
+
+.shopping-item-note {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--text-sub);
+  line-height: 1.4;
+}
+
+/* 店舗別特売カード */
+.store-highlight-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 13px 14px;
+  margin-bottom: 10px;
+}
+
+.store-highlight-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.store-highlight-name {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.store-highlight-hours {
+  font-size: 11.5px;
+  color: var(--text-sub);
+  font-weight: 700;
+}
+
+.store-highlight-badge {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  margin-bottom: 6px;
+}
+
+.store-highlight-deals {
+  margin: 0;
+  padding-left: 17px;
+  font-size: 12.5px;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.store-highlight-deals li + li {
+  margin-top: 3px;
 }
 
 /* ==================== トースト ==================== */

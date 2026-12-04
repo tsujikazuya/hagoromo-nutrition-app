@@ -627,14 +627,133 @@
           </div>
         </form>
       </section>
+      <!-- ==================== 5. 1週間献立＆買い物リスト（高石駅周辺） ==================== -->
+      <section id="view-weekly" class="view-section" aria-label="高石駅周辺コスパ1週間献立">
+        <p class="lead-copy" id="weeklyLeadCopy">
+          高石駅周辺5店舗（ライフ・業務スーパー・コノミヤ・関西スーパー・サンディ）の最新WEBチラシを反映した、寮・自炊向けコスパ1週間メニューと買い物リストです。
+        </p>
+
+        <!-- 人数選択＆予算サマリーカード -->
+        <div class="card weekly-control-card">
+          <div class="weekly-meta-bar">
+            <span class="weekly-period-pill" id="weeklyPeriodLabel">2026年12月5日(土)〜12月11日(金)</span>
+            <span class="field-sub" id="weeklyUpdatedLabel">最新チラシ反映</span>
+          </div>
+
+          <div class="card-header-row card-header-row--tight mt-10">
+            <span class="field-title">人数を切り替え</span>
+            <span class="value-badge" id="weeklyServingsBadge">1 人分</span>
+          </div>
+
+          <div class="stepper-row">
+            <button type="button" class="large-step-btn" id="servingsMinusBtn" aria-label="人数を1人減らす">−1人</button>
+            <div class="stepper-display">
+              <input
+                type="number"
+                id="weeklyServingsInput"
+                min="1"
+                max="20"
+                step="1"
+                value="1"
+                inputmode="numeric"
+                aria-label="人数（人分）"
+              >
+              <span class="unit-label">人分</span>
+            </div>
+            <button type="button" class="large-step-btn" id="servingsPlusBtn" aria-label="人数を1人増やす">＋1人</button>
+          </div>
+
+          <div class="quick-pills" id="servingsPresetRow" aria-label="人数のクイック選択">
+            <button type="button" class="quick-pill is-selected" data-servings-preset="1">1人</button>
+            <button type="button" class="quick-pill" data-servings-preset="2">2人</button>
+            <button type="button" class="quick-pill" data-servings-preset="3">3人</button>
+            <button type="button" class="quick-pill" data-servings-preset="5">5人(全員)</button>
+          </div>
+
+          <div class="sub-divider"></div>
+
+          <div class="weekly-budget-grid">
+            <div class="budget-tile budget-tile--total">
+              <span class="budget-label" id="budgetTotalLabel">1週間購入目安</span>
+              <strong class="budget-value" id="budgetPurchaseValue">¥0</strong>
+              <span class="budget-sub">米・調味料別</span>
+            </div>
+            <div class="budget-tile budget-tile--daily">
+              <span class="budget-label">1人1日実質目安</span>
+              <strong class="budget-value" id="budgetDailyValue">¥0</strong>
+              <span class="budget-sub" id="budgetWithRiceSub">米込み約¥0/日</span>
+            </div>
+            <div class="budget-tile budget-tile--rice">
+              <span class="budget-label">お米の目安</span>
+              <strong class="budget-value" id="budgetRiceKgValue">2.0kg</strong>
+              <span class="budget-sub" id="budgetRiceYenSub">約¥1,450</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 献立 / 買い物リスト サブタブ -->
+        <div class="segmented-2 weekly-subtabs" id="weeklySubtabGroup" role="tablist" aria-label="1週間プランの表示切替">
+          <button type="button" class="seg-btn is-selected" data-weekly-tab="menu" role="tab" aria-selected="true">
+            1週間献立（7日分）
+          </button>
+          <button type="button" class="seg-btn" data-weekly-tab="shopping" role="tab" aria-selected="false">
+            買い物リスト＆特売
+          </button>
+        </div>
+
+        <!-- サブビューA：1週間献立 -->
+        <div id="weeklyPanelMenu">
+          <!-- 曜日フィルター -->
+          <div class="day-filter-bar" id="weeklyDayFilter" role="tablist" aria-label="曜日で絞り込み">
+            <button type="button" class="day-chip is-selected" data-day-key="all" role="tab" aria-selected="true">すべて</button>
+            <button type="button" class="day-chip" data-day-key="sat" role="tab" aria-selected="false">土</button>
+            <button type="button" class="day-chip" data-day-key="sun" role="tab" aria-selected="false">日</button>
+            <button type="button" class="day-chip" data-day-key="mon" role="tab" aria-selected="false">月</button>
+            <button type="button" class="day-chip" data-day-key="tue" role="tab" aria-selected="false">火</button>
+            <button type="button" class="day-chip" data-day-key="wed" role="tab" aria-selected="false">水</button>
+            <button type="button" class="day-chip" data-day-key="thu" role="tab" aria-selected="false">木</button>
+            <button type="button" class="day-chip" data-day-key="fri" role="tab" aria-selected="false">金</button>
+          </div>
+
+          <!-- 鉄＋ビタミンCブースト案内 -->
+          <article class="card weekly-iron-box">
+            <h2 class="weekly-iron-title">月経中・貧血サインの日の鉄＋ビタミンCブースト</h2>
+            <ul class="weekly-iron-list" id="weeklyIronBoostList"></ul>
+          </article>
+
+          <!-- 7日分献立カード一覧 -->
+          <div id="weeklyDaysContainer" class="weekly-days-list"></div>
+        </div>
+
+        <!-- サブビューB：店舗別買い物リスト＆特売まとめ -->
+        <div id="weeklyPanelShopping" hidden>
+          <div class="shopping-bar">
+            <span class="shopping-progress-text" id="shoppingProgressText">チェック済み 0 / 0 品目</span>
+            <button type="button" class="reset-check-btn" id="resetShoppingChecksBtn">チェック解除</button>
+          </div>
+
+          <div id="shoppingGroupsContainer" class="shopping-groups-list"></div>
+
+          <div class="timing-section-heading">
+            <h2 class="section-heading section-heading--inline">高石駅周辺5店舗のチラシ・狙い目まとめ</h2>
+          </div>
+          <div id="storeHighlightsContainer" class="store-highlights-list"></div>
+        </div>
+
+        <p class="safety-footnote" id="weeklyDisclaimer"></p>
+      </section>
     </main>
 
-    <!-- 片手操作向け4タブボトムナビゲーション -->
+    <!-- 片手操作向け5タブボトムナビゲーション -->
     <nav class="bottom-nav" aria-label="メインメニュー">
       <button type="button" class="nav-btn is-active" data-nav="proposal" aria-current="page">
         <span class="nav-icon" aria-hidden="true">🍽️</span>
         <span class="nav-label">今日の提案</span>
         <span class="nav-dot" id="ironNavDot" hidden></span>
+      </button>
+      <button type="button" class="nav-btn" data-nav="weekly">
+        <span class="nav-icon" aria-hidden="true">🛒</span>
+        <span class="nav-label">1週間献立</span>
       </button>
       <button type="button" class="nav-btn" data-nav="daily">
         <span class="nav-icon" aria-hidden="true">📝</span>
@@ -656,6 +775,7 @@
 
   <script src="src/trainingAnalyzer.js"></script>
   <script src="src/menus.js"></script>
+  <script src="src/weeklyPlan.js"></script>
   <script src="src/nutrition.js"></script>
   <script src="src/storage.js"></script>
   <script src="src/api.js"></script>
