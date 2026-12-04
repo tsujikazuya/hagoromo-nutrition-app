@@ -630,14 +630,14 @@
       <!-- ==================== 5. 1週間献立＆買い物リスト（高石駅周辺） ==================== -->
       <section id="view-weekly" class="view-section" aria-label="高石駅周辺コスパ1週間献立">
         <p class="lead-copy" id="weeklyLeadCopy">
-          高石駅周辺5店舗（ライフ・業務スーパー・コノミヤ・関西スーパー・サンディ）の最新WEBチラシを反映した、寮・自炊向けコスパ1週間メニューと買い物リストです。
+          高石駅周辺5店舗の最新チラシを活用した、夕食を1.5倍作って翌日のお弁当へリレーできる時短＆コスパ1週間メニューです。
         </p>
 
         <!-- 人数選択＆予算サマリーカード -->
         <div class="card weekly-control-card">
           <div class="weekly-meta-bar">
             <span class="weekly-period-pill" id="weeklyPeriodLabel">2026年12月5日(土)〜12月11日(金)</span>
-            <span class="field-sub" id="weeklyUpdatedLabel">最新チラシ反映</span>
+            <span class="field-sub" id="weeklyUpdatedLabel">夕食→翌日お弁当リレー対応</span>
           </div>
 
           <div class="card-header-row card-header-row--tight mt-10">
@@ -681,7 +681,7 @@
             <div class="budget-tile budget-tile--daily">
               <span class="budget-label">1人1日実質目安</span>
               <strong class="budget-value" id="budgetDailyValue">¥0</strong>
-              <span class="budget-sub" id="budgetWithRiceSub">米込み約¥0/日</span>
+              <span class="budget-sub" id="budgetWithRiceSub">米込約¥0/日</span>
             </div>
             <div class="budget-tile budget-tile--rice">
               <span class="budget-label">お米の目安</span>
@@ -714,6 +714,12 @@
             <button type="button" class="day-chip" data-day-key="thu" role="tab" aria-selected="false">木</button>
             <button type="button" class="day-chip" data-day-key="fri" role="tab" aria-selected="false">金</button>
           </div>
+
+          <!-- 夕食→翌日お弁当リレーのコツ -->
+          <article class="card weekly-bento-guide">
+            <h2 class="weekly-bento-guide-title">🍱 夕食→翌日お弁当リレーのコツ（時短＆衛生）</h2>
+            <ul class="weekly-bento-guide-list" id="weeklyBentoRelayList"></ul>
+          </article>
 
           <!-- 鉄＋ビタミンCブースト案内 -->
           <article class="card weekly-iron-box">

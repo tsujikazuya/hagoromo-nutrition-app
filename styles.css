@@ -1783,6 +1783,43 @@ textarea {
   color: var(--protein-text);
 }
 
+.weekly-bento-guide {
+  background: var(--primary-soft);
+  border: 1.5px solid #b8dad2;
+  padding: 13px 14px;
+}
+
+.weekly-bento-guide-title {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--primary-dark);
+}
+
+.weekly-bento-guide-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12.5px;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.weekly-bento-guide-list li + li {
+  margin-top: 4px;
+}
+
+.weekly-bento-prep {
+  margin: 10px 0 0;
+  padding: 9px 11px;
+  border-radius: var(--radius-md);
+  background: #edf6f3;
+  border: 1px solid #bcdbd2;
+  color: var(--primary-dark);
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
 .weekly-deal-tag {
   margin: 0 0 9px;
   padding: 6px 9px;

@@ -252,11 +252,17 @@ test('高石駅周辺1週間献立＆買い物リストが人数変更（1〜20�
   assert.equal(plan1.stores.length, 5);
   assert.equal(plan1.groups.length, 4);
 
-  // 若どりもも肉：1人=600g -> 5人=3kg
+  // 全7日に翌日お弁当への取り分けメモがあり、リレーのコツも含まれる
+  assert.ok(plan1.bentoRelayTips.length >= 2);
+  for (const day of plan1.days) {
+    assert.ok(day.bentoPrep && day.bentoPrep.length > 0, `${day.dateLabel} に bentoPrep がありません`);
+  }
+
+  // 若どりもも肉：1人=700g -> 5人=3.5kg
   const chicken1 = plan1.groups[0].items.find((i) => i.id === 'life_chicken');
   const chicken5 = plan5.groups[0].items.find((i) => i.id === 'life_chicken');
-  assert.equal(chicken1.quantityLabel, '600g');
-  assert.equal(chicken5.quantityLabel, '3kg');
+  assert.equal(chicken1.quantityLabel, '700g');
+  assert.equal(chicken5.quantityLabel, '3.5kg');
   assert.equal(chicken5.purchaseYen, chicken1.purchaseYen * 5);
 
   // 生丸餅(1kg袋)：1人=1袋 -> 5人=2袋（まとめ買い切り上げ）

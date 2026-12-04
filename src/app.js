@@ -221,6 +221,7 @@
     dom.weeklyPanelMenu = document.getElementById('weeklyPanelMenu');
     dom.weeklyPanelShopping = document.getElementById('weeklyPanelShopping');
     dom.weeklyDayFilter = document.getElementById('weeklyDayFilter');
+    dom.weeklyBentoRelayList = document.getElementById('weeklyBentoRelayList');
     dom.weeklyIronBoostList = document.getElementById('weeklyIronBoostList');
     dom.weeklyDaysContainer = document.getElementById('weeklyDaysContainer');
     dom.shoppingProgressText = document.getElementById('shoppingProgressText');
@@ -1270,6 +1271,16 @@
       btn.setAttribute('aria-selected', String(selected));
     });
 
+    // 夕食→翌日お弁当リレーのコツ
+    if (dom.weeklyBentoRelayList && Array.isArray(plan.bentoRelayTips)) {
+      dom.weeklyBentoRelayList.textContent = '';
+      plan.bentoRelayTips.forEach((tip) => {
+        const li = document.createElement('li');
+        li.textContent = tip;
+        dom.weeklyBentoRelayList.appendChild(li);
+      });
+    }
+
     // 鉄＋ビタミンCブースト
     dom.weeklyIronBoostList.textContent = '';
     plan.ironBoostNotes.forEach((note) => {
@@ -1348,6 +1359,12 @@
       card.appendChild(head);
       card.appendChild(dealEl);
       card.appendChild(mealsWrap);
+      if (day.bentoPrep) {
+        const bentoEl = document.createElement('p');
+        bentoEl.className = 'weekly-bento-prep';
+        bentoEl.textContent = `🍱 翌日お弁当への取り分け：${day.bentoPrep}`;
+        card.appendChild(bentoEl);
+      }
       dom.weeklyDaysContainer.appendChild(card);
     });
 
