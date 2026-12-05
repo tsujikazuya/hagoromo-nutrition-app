@@ -1,7 +1,7 @@
 /**
- * 駅周辺スーパー（高石駅周辺／JR三国ヶ丘駅周辺）
+ * 駅周辺スーパー（高石駅周辺／JR三国ヶ丘駅周辺／和泉中央駅周辺）
  * 最新WEBチラシ連動 コスパ1週間献立（夕食→翌日お弁当リレー設計）＆人数可変 買い物リスト
- * - ももこ(H001)選択時は自動で「JR三国ヶ丘駅周辺」、他選手(H002〜H005)は「高石駅周辺」を表示
+ * - ももこ(H001)選択時は「JR三国ヶ丘駅周辺」、ひとみ(H003)選択時は「和泉中央駅周辺」、他選手は「高石駅周辺」を自動表示
  * - すべての夕食主菜を「1.5倍作って翌日のお弁当へ取り分け」できる安全・時短メニューで構成
  * - 人数（1〜20人）に応じて食材量と概算予算を自動スケーリング
  * - 体重を減らす方向の表現は一切含まない
@@ -691,12 +691,365 @@
           ]
         }
       ]
+    },
+
+    izumichuo: {
+      key: 'izumichuo',
+      label: '和泉中央駅周辺',
+      leadCopy:
+        '南海泉北線・和泉中央駅周辺（イズミヤ和泉中央・コープ和泉中央・業務スーパー和泉のぞみ野・万代和泉中央・ディオ和泉／ロピア）の最新チラシを活用した、夕食→翌日お弁当リレー1週間メニューです。',
+      meta: {
+        periodLabel: '2026年12月5日(土)〜12月11日(金)',
+        areaLabel: '和泉中央駅周辺（イズミヤ・コープ・業務スーパー・万代・ディオ／ロピア）',
+        updatedLabel: 'ひとみ最寄り・お弁当リレー対応',
+        riceKgPerPersonWeek: 2.0,
+        riceYenPerPersonWeek: 1450,
+        disclaimer:
+          '※「チラシ特価」以外は和泉中央駅周辺の一般的な店頭相場による概算です。実際の価格・在庫は当日各店舗でご確認ください（ロピアは現金払い中心）。'
+      },
+      stores: [
+        {
+          id: 'izumiya_izumi',
+          name: 'イズミヤ 和泉中央店（エコール・いずみ）／青果にしだ',
+          hours: '10:00〜20:00（駅徒歩約2〜3分）',
+          badge: '12/5号 大感謝祭・駅すぐ',
+          deals: [
+            '12/5(土)チラシ特価：国産若どりもも肉 税込107円/100g・ブルガリアヨーグルト400g 税込151円',
+            'ほうれん草 税込151円・ブロッコリー 税込172円・本仕込食パン 税込151円・甘熟王バナナ 税込248円',
+            '12/5(土)国産牛肉30％引＆併設「青果にしだ」の当日特価も活用しやすい'
+          ]
+        },
+        {
+          id: 'coop_izumi',
+          name: 'いずみ市民生協 コープ和泉中央店',
+          hours: '9:30〜22:00（駅徒歩約2分）',
+          badge: '駅すぐ＆22時営業・少量補充',
+          deals: [
+            '駅から約145m＆22時まで営業なので夕練帰りでも寄りやすい',
+            '1人分の鮮魚（鮭・マグロ・しらす）・牛乳・卵・豆腐・果物の補充に便利'
+          ]
+        },
+        {
+          id: 'gyomu_nozomino',
+          name: '業務スーパー 和泉のぞみ野店',
+          hours: '9:00〜20:00（駅約760m・自転車3分）',
+          badge: '12月歳末セール＆冷凍常備',
+          deals: [
+            'ビヒダスヨーグルト400g 税込159円・丸大ロースハム4P束 税込192円',
+            '冷凍ブロッコリー・冷凍ほうれん草・むきあさりで時短＆鉄補給を常備'
+          ]
+        },
+        {
+          id: 'mandai_dio_izumi',
+          name: '万代 和泉中央店 ＆ ディオ（DIO）和泉店',
+          hours: '万代9:00〜22:00／ディオ24時間（駅約800m）',
+          badge: '週末目玉市＆24h超激安枠',
+          deals: [
+            '万代：12/4〜7週末目玉市＆12月度の得だ値50！＆12/8(火)火曜おすすめで豚肉・鮮魚・冬野菜が安い',
+            'ディオ：万代から約200mの24時間営業ディスカウント！納豆・豆腐・100%果汁・パン・補食が最安級'
+          ]
+        },
+        {
+          id: 'okuwa_lopia_izumi',
+          name: 'オークワ 和泉中央店 ／ ロピア 和泉中央ビバモール店',
+          hours: 'オークワ9:00〜23:00／ロピア10:00〜20:00',
+          badge: '23時営業＆週末精肉まとめ買い',
+          deals: [
+            'オークワは23時まで営業（12/4〜10チラシ実施中）で遅い時間の買い足しに安心',
+            '自転車・車がある週末はビバモールのロピア（12/1〜7チラシ・現金中心）＋産直よってってで精肉＆野菜まとめ買いも◎'
+          ]
+        }
+      ],
+      days: [
+        {
+          key: 'sat',
+          dayLabel: '土',
+          dateLabel: '12/5(土)',
+          loadLabel: 'ポイント練習（高）',
+          loadLevel: '高い',
+          breakfast: 'ごはん、納豆＋卵、ほうれん草(イズミヤ)の味噌汁、牛乳＋ブルガリアヨーグルト(イズミヤ)',
+          lunch: '【初日スピード弁当】鮭おにぎり2個、ロースハム(業スー)卵焼き、ブロッコリー(イズミヤ)、みかん',
+          snack: '練習前：焼き餅2個orバナナ(イズミヤ) ／ 練習後：おにぎり＋牛乳',
+          dinner: '国産若どりもも肉(イズミヤ107円/100g)とキャベツ・ブロッコリーの甘辛照り焼き（1.5倍量）、ごはん大盛り、豆腐とわかめの味噌汁、みかん',
+          bentoPrep: '鶏の甘辛照り焼き＆野菜を1人分取り分け → 日曜のお弁当メインに！',
+          dealTag: 'イズミヤ12/5大感謝祭の鶏もも・ブロッコリー・ヨーグルトを活用'
+        },
+        {
+          key: 'sun',
+          dayLabel: '日',
+          dateLabel: '12/6(日)',
+          loadLabel: '距離走（高）',
+          loadLevel: '高い',
+          breakfast: '本仕込食パン(イズミヤ)のハムチーズトースト、コーンスープ、甘熟王バナナ(イズミヤ)、牛乳',
+          lunch: '【土曜夕からリレー】鶏もも甘辛照り焼きのっけ弁当、ゆで卵、ブロッコリー、みかん',
+          snack: '練習前：おにぎり＋バナナ ／ 練習後：ヨーグルト＋100%オレンジジュース(ディオ)',
+          dinner: '豚こま(万代週末目玉市)・大根・厚揚げの甘辛照り煮（1.5倍量・汁気少なめ）、マグロ赤身(コープ)漬け小鉢、ごはん大盛り、みかん',
+          bentoPrep: '豚・大根・厚揚げの照り煮を汁気を切って取り分け → 月曜のお弁当メインに！（※マグロは夕食で食べ切り）',
+          dealTag: '万代週末目玉市の豚肉＋駅近コープのマグロで距離走後リカバリー'
+        },
+        {
+          key: 'mon',
+          dayLabel: '月',
+          dateLabel: '12/7(月)',
+          loadLabel: '休養・軽め（軽）',
+          loadLevel: '軽い',
+          breakfast: 'ごはん、納豆＋しらす(コープ)、ほうれん草と卵のスープ、ビヒダスヨーグルト(業スー)',
+          lunch: '【日曜夕からリレー】豚・大根・厚揚げの照り煮弁当、ロースハム卵焼き、ほうれん草胡麻和え、牛乳',
+          snack: '補食：甘熟王バナナ＋本仕込トースト（または焼き餅）',
+          dinner: '豚肩ロース(万代)と玉ねぎの生姜焼き（1.5倍量）、ごはん、小松菜と豆腐の味噌汁、みかん',
+          bentoPrep: '豚の生姜焼きを1人分取り分け → 火曜のお弁当メインに！',
+          dealTag: '万代・ディオで揃えた豚肉と豆腐でコスパ良く疲労回復'
+        },
+        {
+          key: 'tue',
+          dayLabel: '火',
+          dateLabel: '12/8(火)',
+          loadLabel: '通常ジョグ（普）',
+          loadLevel: '普通',
+          breakfast: '焼き餅2個入りの具だくさん味噌汁、卵かけごはん、100%オレンジジュース(ディオ)',
+          lunch: '【月曜夕からリレー】豚の生姜焼き弁当、冷凍ブロッコリー(業スー)、ミニトマト、みかん',
+          snack: '練習前：焼き餅（きなこor醤油） ／ 練習後：おにぎり＋牛乳',
+          dinner: '豚ひき肉(万代火曜おすすめ)とニラの甘辛そぼろ＆炒り卵（1.5倍量）、ごはん、むきあさり(業スー)と小松菜の味噌汁、みかん',
+          bentoPrep: '豚ニラそぼろ＋炒り卵を取り分け → 水曜の二色そぼろ弁当に！',
+          dealTag: '万代12/8(火)火曜おすすめ＋業スーあさりで鉄補給'
+        },
+        {
+          key: 'wed',
+          dayLabel: '水',
+          dateLabel: '12/9(水)',
+          loadLabel: 'ポイント練習（高）',
+          loadLevel: '高い',
+          breakfast: 'ごはん大盛り、納豆＋ハムエッグ、わかめスープ、ビヒダスヨーグルト＋バナナ',
+          lunch: '【火曜夕からリレー】豚ニラ＆炒り卵の二色そぼろ弁当、冷凍ブロッコリー、牛乳',
+          snack: '練習前：おにぎり2個＋バナナ ／ 練習後：ツナおにぎり＋100%オレンジジュース',
+          dinner: '牛赤身(イズミヤ30%引orロピア/万代・下味冷凍)とブロッコリー・玉ねぎの焼肉炒め（1.5倍量）、ごはん大盛り、豆腐と卵の中華スープ、みかん',
+          bentoPrep: '牛赤身とブロッコリーの焼肉炒めを汁気を切って取り分け → 木曜の鉄強化弁当に！',
+          dealTag: 'ポイント練習の日は牛赤身×ブロッコリーで鉄＆筋修復'
+        },
+        {
+          key: 'thu',
+          dayLabel: '木',
+          dateLabel: '12/10(木)',
+          loadLabel: '通常ジョグ（普）',
+          loadLevel: '普通',
+          breakfast: '本仕込食パンのハムチーズトースト、牛乳、ヨーグルト＋はちみつバナナ',
+          lunch: '【水曜夕からリレー】牛赤身＆ブロッコリー焼肉弁当、ロースハム卵焼き、100%オレンジジュース',
+          snack: '練習前：ロールパンor焼き餅 ／ 練習後：おにぎり＋牛乳',
+          dinner: '鮭(コープ/万代)のバター醤油焼き＆さつまいも・キャベツの甘辛炒め（1.5倍量）、ごはん、あさりと小松菜の味噌汁、みかん',
+          bentoPrep: 'しっかり焼いた鮭とさつまいも甘辛炒めを取り分け → 金曜の鮭＆さつまいも弁当に！',
+          dealTag: 'コープ・万代は22時営業で週後半の鮮魚補充も安心'
+        },
+        {
+          key: 'fri',
+          dayLabel: '金',
+          dateLabel: '12/11(金)',
+          loadLabel: '調整（軽〜普）',
+          loadLevel: '普通',
+          breakfast: '釜玉納豆ごはん、冷凍ほうれん草スープ、牛乳＋バナナ',
+          lunch: '【木曜夕からリレー】焼き鮭＆さつまいも甘辛炒め弁当、冷凍ブロッコリー、ゆで卵、100%オレンジジュース',
+          snack: '練習前：焼き餅orバナナ ／ 練習後：ヨーグルト＋おにぎり',
+          dinner: '鶏もも(イズミヤ・下味冷凍)と白菜・しめじのオイスター味噌炒め（1.5倍量）、ごはん、豆腐と卵のスープ、みかん',
+          bentoPrep: '鶏と白菜のオイスター味噌炒めを取り分け → 翌土曜のお弁当メインにリレー！',
+          dealTag: '下味冷凍の鶏ももと余り野菜を使い切り＆翌週へリレー'
+        }
+      ],
+      groups: [
+        {
+          id: 'iz_group_izumiya',
+          storeName: '① 土日（12/5〜6）：イズミヤ 和泉中央店／青果にしだ',
+          timingHint: '駅徒歩2〜3分・12/5号 大感謝祭（10:00〜20:00）',
+          items: [
+            {
+              id: 'iz_izumiya_chicken',
+              name: '国産若どりもも肉',
+              mode: 'weight_g',
+              perPersonG: 700,
+              unitPricePer100g: 107,
+              isFlyerPrice: true,
+              note: '税込107円/100g・土曜夕(＋日弁当)と金曜夕(下味冷凍→翌土弁当)に活用'
+            },
+            {
+              id: 'iz_izumiya_yogurt',
+              name: '明治ブルガリアヨーグルトLB81 400g',
+              mode: 'linear',
+              perPersonQty: 1,
+              unit: '個',
+              unitPriceYen: 151,
+              isFlyerPrice: true,
+              note: '12/5当日特価 税込151円・前半の朝食＆練習後リカバリー用'
+            },
+            {
+              id: 'iz_izumiya_greens',
+              name: 'ほうれん草（1袋）＆ブロッコリー（1株）',
+              mode: 'linear',
+              perPersonQty: 1,
+              unit: 'セット',
+              unitPriceYen: 323,
+              isFlyerPrice: true,
+              note: '12/5青果大市特価（税込151円＋172円）・鉄＆ビタミンCのお弁当彩りに'
+            },
+            {
+              id: 'iz_izumiya_bread_banana',
+              name: 'フジパン本仕込食パン＆甘熟王バナナ',
+              mode: 'linear',
+              perPersonQty: 1,
+              unit: 'セット',
+              unitPriceYen: 399,
+              isFlyerPrice: true,
+              note: '12/5当日特価（税込151円＋248円）・朝食トースト＆練習前の糖質補食に'
+            },
+            {
+              id: 'iz_izumiya_veggies',
+              name: 'その他生鮮野菜（キャベツ・白菜・小松菜・ニラ・大根・さつまいも・ミニトマト等）',
+              mode: 'linear',
+              perPersonQty: 1,
+              unit: '人分まとめ',
+              unitPriceYen: 520,
+              isFlyerPrice: false,
+              note: '併設「青果にしだ」の当日特価もチェック！1人分はカット野菜・半玉併用がお得'
+            }
+          ]
+        },
+        {
+          id: 'iz_group_gyomu',
+          storeName: '② 週末：業務スーパー 和泉のぞみ野店',
+          timingHint: '駅約760m・12月歳末セール（9:00〜20:00）',
+          items: [
+            {
+              id: 'iz_gyomu_yogurt',
+              name: '森永ビヒダスヨーグルト 400g',
+              mode: 'linear',
+              perPersonQty: 1,
+              unit: '個',
+              unitPriceYen: 159,
+              isFlyerPrice: true,
+              note: '税込159円・週後半の朝食＆練習後のカルシウム補給に'
+            },
+            {
+              id: 'iz_gyomu_ham',
+              name: '丸大ロースハム（4パック束）',
+              mode: 'pack',
+              perPersonPacks: 0.9,
+              packLabel: '束（4P）',
+              unitPriceYen: 192,
+              isFlyerPrice: true,
+              note: '税込192円・朝食＆お弁当のハム卵焼きに大活躍'
+            },
+            {
+              id: 'iz_gyomu_frozen',
+              name: '冷凍ブロッコリー・冷凍ほうれん草・むきあさり',
+              mode: 'pack',
+              perPersonPacks: 0.5,
+              packLabel: 'セット（各1袋）',
+              unitPriceYen: 680,
+              isFlyerPrice: false,
+              reusableRatio: 0.45,
+              note: 'お弁当すき間のビタミンC＆味噌汁の鉄ブースト常備セット'
+            },
+            {
+              id: 'iz_gyomu_mochi',
+              name: '切り餅・丸餅（1kg袋）',
+              mode: 'pack',
+              perPersonPacks: 0.4,
+              packLabel: '袋（1kg）',
+              unitPriceYen: 598,
+              isFlyerPrice: false,
+              reusableRatio: 0.5,
+              note: '練習前の焼き餅や朝食味噌汁に（1人なら翌週も使える）'
+            }
+          ]
+        },
+        {
+          id: 'iz_group_mandai_dio',
+          storeName: '③ 週末・火曜：万代 和泉中央店 ＆ ディオ 和泉店',
+          timingHint: '万代9:00〜22:00（12/4〜7週末目玉市・12/8火曜特売）／ディオ24時間',
+          items: [
+            {
+              id: 'iz_mandai_pork',
+              name: '豚肩ロース・豚ひき肉・豚こま',
+              mode: 'weight_g',
+              perPersonG: 600,
+              unitPricePer100g: 112,
+              isFlyerPrice: false,
+              note: '万代週末目玉市＆火曜特売（週末にロピアでまとめ買いもOK）・日/月/火の夕食＆翌弁当用'
+            },
+            {
+              id: 'iz_mandai_beef',
+              name: '牛赤身切り落とし（鉄強化用）',
+              mode: 'weight_g',
+              perPersonG: 220,
+              unitPricePer100g: 225,
+              isFlyerPrice: false,
+              note: '水曜夕＋木曜お弁当の鉄強化焼肉炒め用（12/5イズミヤ国産牛30%引で確保し冷凍も◎）'
+            },
+            {
+              id: 'iz_dio_daily',
+              name: '納豆（3P）×2・豆腐（3P）・厚揚げ・100%オレンジジュース1L',
+              mode: 'linear',
+              perPersonQty: 1,
+              unit: 'セット',
+              unitPriceYen: 440,
+              isFlyerPrice: false,
+              note: '24時間営業ディオの超激安枠！お弁当に添える100%果汁で鉄吸収アップ'
+            },
+            {
+              id: 'iz_dio_egg',
+              name: '卵（10個入パック）',
+              mode: 'pack',
+              perPersonPacks: 1.3,
+              packLabel: 'パック',
+              unitPriceYen: 230,
+              isFlyerPrice: false,
+              note: 'ディオ／万代特売目安・お弁当のゆで卵・卵焼き・炒り卵＆朝食にたっぷり使用'
+            }
+          ]
+        },
+        {
+          id: 'iz_group_coop',
+          storeName: '④ 駅帰り・週中補充：コープ和泉中央店（またはオークワ）',
+          timingHint: 'コープ9:30〜22:00（駅徒歩2分）／オークワ9:00〜23:00',
+          items: [
+            {
+              id: 'iz_coop_milk',
+              name: '牛乳 1000ml',
+              mode: 'linear',
+              perPersonQty: 2,
+              unit: '本',
+              unitPriceYen: 218,
+              isFlyerPrice: false,
+              note: '重い牛乳は駅すぐのコープで練習帰りに1本ずつ補充すると持ち帰りやすい'
+            },
+            {
+              id: 'iz_coop_fish',
+              name: '鮭切身（3切）・マグロ赤身（100g）・しらす・ツナ缶',
+              mode: 'linear',
+              perPersonQty: 1,
+              unit: 'セット',
+              unitPriceYen: 860,
+              isFlyerPrice: false,
+              note: 'コープ＆万代の鮮魚・補食枠。日曜夕マグロ漬け・木曜夕焼き鮭(＋金曜弁当)に'
+            },
+            {
+              id: 'iz_coop_mikan',
+              name: 'みかん（またはキウイ）',
+              mode: 'pack',
+              perPersonPacks: 0.7,
+              packLabel: '袋',
+              unitPriceYen: 350,
+              isFlyerPrice: false,
+              note: 'お弁当デザート＆夕食後のビタミンC補給に'
+            }
+          ]
+        }
+      ]
     }
   };
 
   function getDefaultAreaForAthlete(athleteCode) {
-    if (typeof athleteCode === 'string' && athleteCode.trim().toUpperCase() === 'H001') {
-      return 'mikunigaoka';
+    if (typeof athleteCode === 'string') {
+      const normalized = athleteCode.trim().toUpperCase();
+      if (normalized === 'H001') return 'mikunigaoka';
+      if (normalized === 'H003') return 'izumichuo';
     }
     return 'takaishi';
   }

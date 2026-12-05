@@ -279,9 +279,10 @@ test('高石駅周辺1週間献立＆買い物リストが人数変更（1〜20�
   assert.equal(WeeklyPlan.clampServings(0), 1);
   assert.equal(WeeklyPlan.clampServings(99), 20);
 
-  // ももこ(H001)はJR三国ヶ丘駅周辺、他選手は高石駅周辺を自動選択
+  // ももこ(H001)はJR三国ヶ丘、ひとみ(H003)は和泉中央、他選手は高石を自動選択
   assert.equal(WeeklyPlan.getDefaultAreaForAthlete('H001'), 'mikunigaoka');
   assert.equal(WeeklyPlan.getDefaultAreaForAthlete('H002'), 'takaishi');
+  assert.equal(WeeklyPlan.getDefaultAreaForAthlete('H003'), 'izumichuo');
   assert.equal(WeeklyPlan.getDefaultAreaForAthlete('H005'), 'takaishi');
 
   // JR三国ヶ丘駅周辺プランの検証
@@ -298,9 +299,27 @@ test('高石駅周辺1週間献立＆買い物リストが人数変更（1〜20�
   const lopiaPork5 = mikuni5.groups[1].items.find((i) => i.id === 'mk_lopia_pork');
   assert.equal(lopiaPork5.quantityLabel, '3kg');
 
-  // 両エリアとも体重を減らす表現が一切含まれない
+  // 和泉中央駅周辺プラン（ひとみ最寄り）の検証
+  const izumi1 = WeeklyPlan.buildWeeklyShoppingPlan(1, 'izumichuo');
+  const izumi5 = WeeklyPlan.buildWeeklyShoppingPlan(5, 'izumichuo');
+  assert.equal(izumi1.areaKey, 'izumichuo');
+  assert.equal(izumi1.days.length, 7);
+  assert.equal(izumi1.stores.length, 5);
+  assert.ok(izumi1.stores.some((s) => s.name.includes('イズミヤ')));
+  assert.ok(izumi1.stores.some((s) => s.name.includes('コープ和泉中央')));
+  assert.ok(izumi1.stores.some((s) => s.name.includes('業務スーパー')));
+  assert.ok(izumi1.stores.some((s) => s.name.includes('万代')));
+  assert.ok(izumi1.stores.some((s) => s.name.includes('ディオ')));
+  assert.ok(izumi1.stores.some((s) => s.name.includes('ロピア')));
+  for (const day of izumi1.days) {
+    assert.ok(day.bentoPrep && day.bentoPrep.length > 0);
+  }
+  const izumiChicken5 = izumi5.groups[0].items.find((i) => i.id === 'iz_izumiya_chicken');
+  assert.equal(izumiChicken5.quantityLabel, '3.5kg');
+
+  // 全3エリアとも体重を減らす表現が一切含まれない
   const forbidden = ['減量', 'ダイエット', '痩せ', '体重を落と', '体重を減ら', 'カロリー制限', '食べすぎ'];
-  for (const serialized of [JSON.stringify(plan5), JSON.stringify(mikuni5)]) {
+  for (const serialized of [JSON.stringify(plan5), JSON.stringify(mikuni5), JSON.stringify(izumi5)]) {
     for (const word of forbidden) {
       assert.equal(serialized.includes(word), false, `1週間献立に禁止表現「${word}」が含まれています`);
     }
