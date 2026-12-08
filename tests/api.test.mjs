@@ -181,3 +181,16 @@ test('選手切替時に前の選手の体重・負荷設定が残らない', ()
   assert.equal(Storage.getSavedPrefs('H004', mem), null);
   assert.equal(Storage.getSavedPrefs('H001', mem), null);
 });
+
+test('送信ゲート: Asia/Tokyo の日付で 2027-03-01 から送信可能になる', () => {
+  assert.equal(Api.SEND_START_DATE, '2027-03-01');
+  assert.equal(Api.SEND_GATE_MESSAGE, '3月から送信できます');
+  // 2027-02-28 23:59:59 JST = 2027-02-28T14:59:59Z → まだ送信不可
+  assert.equal(Api.tokyoDateString(new Date('2027-02-28T14:59:59Z')), '2027-02-28');
+  assert.equal(Api.isSendEnabled(new Date('2027-02-28T14:59:59Z')), false);
+  // 2027-03-01 00:00:00 JST = 2027-02-28T15:00:00Z → 送信可能
+  assert.equal(Api.tokyoDateString(new Date('2027-02-28T15:00:00Z')), '2027-03-01');
+  assert.equal(Api.isSendEnabled(new Date('2027-02-28T15:00:00Z')), true);
+  // 2026年内は送信不可
+  assert.equal(Api.isSendEnabled(new Date('2026-12-31T14:59:59Z')), false);
+});

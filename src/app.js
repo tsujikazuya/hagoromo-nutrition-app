@@ -95,6 +95,22 @@
     syncAllFormUI();
     renderProposal();
     renderWeeklyPlan();
+    applySendGateUI();
+  }
+
+  /**
+   * 送信開始日（2027-03-01）までは送信ボタンを無効化し、注記を表示する
+   */
+  function applySendGateUI() {
+    if (Api.isSendEnabled()) return;
+    const buttons = [dom.dailySubmitBtn, dom.mealSubmitBtn, dom.requestSubmitBtn];
+    buttons.forEach((btn) => {
+      if (btn) btn.disabled = true;
+    });
+    const results = [dom.dailySubmitResult, dom.mealSubmitResult, dom.requestSubmitResult];
+    results.forEach((el) => {
+      if (el) showResultBox(el, Api.SEND_GATE_MESSAGE, false);
+    });
   }
 
   function cacheDom() {
@@ -306,6 +322,7 @@
         hideResultBox(dom.dailySubmitResult);
         hideResultBox(dom.mealSubmitResult);
         hideResultBox(dom.requestSubmitResult);
+        applySendGateUI();
       } else {
         persistCurrentPrefs();
       }
@@ -1543,6 +1560,12 @@
 
   /* ==================== 共通送信処理 ==================== */
   async function submitForm(formKey, payload, buttonEl, resultEl, defaultBtnLabel) {
+    // 送信開始日（2027-03-01）までは送信しない
+    if (!Api.isSendEnabled()) {
+      showResultBox(resultEl, Api.SEND_GATE_MESSAGE, false);
+      showToast(Api.SEND_GATE_MESSAGE);
+      return false;
+    }
     state.submitting[formKey] = true;
     buttonEl.disabled = true;
     buttonEl.textContent = '送信中...';
