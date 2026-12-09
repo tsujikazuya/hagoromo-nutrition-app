@@ -5,6 +5,7 @@
   'use strict';
 
   const { Nutrition, Storage, Api, TrainingAnalyzer, WeeklyPlan } = window.NutritionApp;
+  const Pin = window.NutritionApp.Pin || null;
 
   const WEEKLY_STORAGE_KEY = 'hagoromo_nutrition_weekly_v1';
 
@@ -53,6 +54,7 @@
   const state = {
     activeTab: 'proposal',
     athleteCode: null,
+    pinLock: null,
     pickerOpen: false,
     menuPatternIndex: 0,
     lastMenuPoolKey: null,
@@ -91,11 +93,61 @@
     bindMealEvents();
     bindRequestEvents();
 
+    // PIN入力で解除されたら、その場で固定状態を反映する
+    document.addEventListener('pin-unlock', (event) => {
+      applyPinLock(event.detail);
+    });
+
     syncAthleteUI();
     syncAllFormUI();
     renderProposal();
     renderWeeklyPlan();
     applySendGateUI();
+  }
+
+  /** 選手PINで本人に固定されているかどうか */
+  function isAthleteLocked() {
+    return Boolean(state.pinLock && state.pinLock.mode === 'athlete' && state.pinLock.athleteCode);
+  }
+
+  /** PINゲート解除時に固定状態を反映する（選手PINなら本人のコードに固定） */
+  function applyPinLock(lock) {
+    state.pinLock = lock || null;
+    if (!isAthleteLocked()) {
+      syncAthleteUI();
+      return;
+    }
+    const code = state.pinLock.athleteCode;
+    if (state.athleteCode !== code) {
+      state.athleteCode = code;
+      Storage.saveAthleteCode(code);
+      state.daily = createDefaultDailyState();
+      const prefs = Storage.getSavedPrefs(code);
+      if (prefs) {
+        if (typeof prefs.weightKg === 'number' && prefs.weightKg >= 25 && prefs.weightKg <= 120) {
+          state.daily.weightKg = prefs.weightKg;
+        }
+        if (prefs.trainingLoad) {
+          state.daily.trainingLoad = prefs.trainingLoad;
+        }
+      }
+      state.meal = createDefaultMealState();
+      state.request = createDefaultRequestState();
+      state.trainingText = '';
+      state.trainingLoadAuto = false;
+      state.menuPatternIndex = 0;
+      state.lastMenuPoolKey = null;
+      hideResultBox(dom.dailySubmitResult);
+      hideResultBox(dom.mealSubmitResult);
+      hideResultBox(dom.requestSubmitResult);
+      state.weekly.areaKey = WeeklyPlan.getDefaultAreaForAthlete(code);
+      applySendGateUI();
+    }
+    state.pickerOpen = false;
+    syncAthleteUI();
+    syncAllFormUI();
+    renderProposal();
+    renderWeeklyPlan();
   }
 
   /**
@@ -269,6 +321,14 @@
       state.athleteCode = Storage.getSavedAthleteCode();
     }
 
+    // PINゲートの固定状態（セッション内に解除済みの場合）。選手PINで固定されて
+    // いる場合は、URLパラメータや保存済みコードよりPIN側を優先する
+    state.pinLock = Pin && typeof Pin.getLock === 'function' ? Pin.getLock() : null;
+    if (isAthleteLocked()) {
+      state.athleteCode = state.pinLock.athleteCode;
+      Storage.saveAthleteCode(state.athleteCode);
+    }
+
     if (state.athleteCode) {
       state.pickerOpen = false;
       const prefs = Storage.getSavedPrefs(state.athleteCode);
@@ -296,14 +356,22 @@
   /* ==================== 選手選択 ==================== */
   function bindAthleteEvents() {
     dom.athleteSwitchBtn.addEventListener('click', () => {
+      if (isAthleteLocked()) {
+        // 選手PINで固定されている間は選手を切り替えられない
+        state.pickerOpen = false;
+        syncAthleteUI();
+        showToast('PINで自分の選手に固定されています');
+        return;
+      }
       state.pickerOpen = !state.pickerOpen;
       syncAthleteUI();
     });
 
     dom.athleteSelectGrid.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-athlete-code]');
-      if (!btn) return;
+      if (!btn || btn.disabled) return;
       const code = btn.dataset.athleteCode;
+      if (isAthleteLocked() && code !== state.pinLock.athleteCode) return;
       const athlete = Nutrition.getAthleteByCode(code);
       if (!athlete) return;
 
@@ -350,10 +418,20 @@
     dom.athleteSwitchBtn.setAttribute('aria-expanded', String(state.pickerOpen));
     dom.athletePickerPanel.hidden = !state.pickerOpen;
 
+    const lockedCode = isAthleteLocked() ? state.pinLock.athleteCode : null;
     dom.athleteSelectGrid.querySelectorAll('[data-athlete-code]').forEach((btn) => {
       const selected = btn.dataset.athleteCode === state.athleteCode;
       btn.classList.toggle('is-selected', selected);
       btn.setAttribute('aria-checked', String(selected));
+      // 選手PINで固定されている間は、自分のボタン以外を選べないようにする
+      const isOwn = Boolean(lockedCode) && btn.dataset.athleteCode === lockedCode;
+      btn.disabled = Boolean(lockedCode) && !isOwn;
+      btn.classList.toggle('is-locked-own', isOwn);
+      if (lockedCode && !isOwn) {
+        btn.setAttribute('aria-disabled', 'true');
+      } else {
+        btn.removeAttribute('aria-disabled');
+      }
     });
   }
 
