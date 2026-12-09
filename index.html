@@ -7,8 +7,32 @@
   <meta name="description" content="女子長距離選手向けのスポーツ栄養サポートアプリ。体重と練習負荷に応じた栄養目安、タイミング別の食事提案、コンディション・食事記録・食べたいものリクエストをスマホから手軽に記録できます。">
   <title>今日のスポーツ栄養｜女子長距離選手向け</title>
   <link rel="stylesheet" href="styles.css">
+
+  <style>
+    .pin-gate{position:fixed;inset:0;z-index:9999;background:#1E6B63;display:flex;align-items:center;justify-content:center;padding:20px}
+    .pin-gate-card{background:#fff;border-radius:16px;padding:28px 24px;max-width:340px;width:100%;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+    .pin-gate-title{font-size:18px;font-weight:700;margin:0 0 10px}
+    .pin-gate-desc{font-size:13px;color:#555;line-height:1.6;margin:0 0 18px}
+    .pin-gate-input{width:100%;box-sizing:border-box;font-size:22px;text-align:center;letter-spacing:8px;padding:12px;border:2px solid #ccc;border-radius:10px;margin-bottom:12px}
+    .pin-gate-error{color:#c0392b;font-size:13px;margin:0 0 12px}
+    .pin-gate-btn{width:100%;background:#1E6B63;color:#fff;border:none;font-size:16px;font-weight:700;padding:13px;border-radius:10px;cursor:pointer}
+    body.pin-locked{overflow:hidden}
+  </style>
 </head>
 <body>
+  <!-- PINゲート（src/pin.js が制御） -->
+  <div class="pin-gate" id="pinGate" style="display:none">
+    <div class="pin-gate-card">
+      <p class="pin-gate-title">PINを入力してください</p>
+      <p class="pin-gate-desc">このアプリは羽衣国際大学女子駅伝部専用です。PINは監督から案内された数字を入力してください。</p>
+      <form id="pinGateForm">
+        <input id="pinGateInput" class="pin-gate-input" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4" placeholder="4桁のPIN" aria-label="PIN">
+        <p class="pin-gate-error" id="pinGateError" style="display:none">PINが違います。もう一度入力してください。</p>
+        <button type="submit" class="pin-gate-btn">開く</button>
+      </form>
+    </div>
+  </div>
+
   <div class="app-shell">
     <!-- ヘッダー -->
     <header class="app-header">
@@ -89,6 +113,7 @@
         <p class="lead-copy">
           体重と今日の練習負荷を入れると、走り切るための栄養目安と、練習前・練習後30分・夕食のポイントを表示します。
         </p>
+        <p class="lead-copy">使い方：最初に自分の名前を選んでください（選んだ名前はこの端末に保存されます）。記録は、使ったスマートフォンの中に保存されます。</p>
 
         <!-- 体重・練習負荷・鉄チェック入力カード -->
         <div class="card">
@@ -823,6 +848,7 @@
   <script src="src/nutrition.js"></script>
   <script src="src/storage.js"></script>
   <script src="src/api.js"></script>
+  <script src="src/pin.js"></script>
   <script src="src/app.js"></script>
 </body>
 </html>
