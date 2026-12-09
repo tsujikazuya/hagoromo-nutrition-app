@@ -1,6 +1,6 @@
 /**
  * 端末ローカル保存（localStorage）管理
- * - 選択した選手コード（H001〜H005）を端末に保存
+ * - 選択した選手コード（H001〜H010）を端末に保存
  * - 利便性のため、選択中選手自身の体重・練習負荷のみ保持（選手切替時はリセットして他選手の情報を表示しない）
  */
 (function (root) {
@@ -8,7 +8,7 @@
 
   const ATHLETE_KEY = 'hagoromo_nutrition_athlete_v1';
   const PREFS_KEY = 'hagoromo_nutrition_prefs_v1';
-  const VALID_CODES = ['H001', 'H002', 'H003', 'H004', 'H005'];
+  const VALID_CODES = ['H001', 'H002', 'H003', 'H004', 'H005', 'H006', 'H007', 'H008', 'H009', 'H010'];
 
   function normalizeAthleteCode(code) {
     if (typeof code !== 'string') return null;

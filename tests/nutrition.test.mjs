@@ -5,13 +5,18 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const Nutrition = require('../src/nutrition.js');
 
-test('5名の選手が仕様通り定義されている', () => {
+test('10名の選手が仕様通り定義されている', () => {
   assert.deepEqual(Nutrition.ATHLETES, [
     { code: 'H001', name: 'ももこ' },
     { code: 'H002', name: 'えみ' },
     { code: 'H003', name: 'ひとみ' },
     { code: 'H004', name: 'ここみ' },
-    { code: 'H005', name: 'まお' }
+    { code: 'H005', name: 'まお' },
+    { code: 'H006', name: 'あかり' },
+    { code: 'H007', name: 'ほのか' },
+    { code: 'H008', name: 'あやな' },
+    { code: 'H009', name: 'ひなた' },
+    { code: 'H010', name: 'ちさき' }
   ]);
 });
 

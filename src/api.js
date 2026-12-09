@@ -9,7 +9,7 @@
   const ENDPOINT_URL =
     'https://script.google.com/macros/s/AKfycbwEHPeNUc2HJH9-J9NFZ3748HxXeYvEheZuHoQo5UxOgriiKSoq3PsKVxP0K_SidH8Myw/exec';
   const SHARED_KEY = 'hagoromo-nutrition-2026';
-  const ATHLETE_CODES = ['H001', 'H002', 'H003', 'H004', 'H005'];
+  const ATHLETE_CODES = ['H001', 'H002', 'H003', 'H004', 'H005', 'H006', 'H007', 'H008', 'H009', 'H010'];
   // 送信開始日（Asia/Tokyo の日付がこの日付以降のときだけ送信する）
   const SEND_START_DATE = '2027-03-01';
   const SEND_GATE_MESSAGE = '3月から送信できます';

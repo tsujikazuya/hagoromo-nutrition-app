@@ -23,7 +23,12 @@
     { code: 'H002', name: 'えみ' },
     { code: 'H003', name: 'ひとみ' },
     { code: 'H004', name: 'ここみ' },
-    { code: 'H005', name: 'まお' }
+    { code: 'H005', name: 'まお' },
+    { code: 'H006', name: 'あかり' },
+    { code: 'H007', name: 'ほのか' },
+    { code: 'H008', name: 'あやな' },
+    { code: 'H009', name: 'ひなた' },
+    { code: 'H010', name: 'ちさき' }
   ];
 
   const TRAINING_LOADS = [
